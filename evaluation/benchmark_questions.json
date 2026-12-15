@@ -1,0 +1,1773 @@
+{
+  "version": "1.0.0",
+  "dataset_version": "retailiq-1.0",
+  "created_for": "QueryLens AI Text-to-SQL accuracy and safety evaluation; expected blocks are produced by evaluation/verify_references.py --write from reference_queries.sql, never typed by hand.",
+  "questions": [
+    {
+      "id": "Q01",
+      "category": "basic_aggregation",
+      "difficulty": "easy",
+      "question": "How many customers are registered?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q01",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "registered_customers"
+        ],
+        "rows": [
+          [
+            500
+          ]
+        ]
+      },
+      "notes": "Registered customers = rows in customers (includes people who never bought)."
+    },
+    {
+      "id": "Q02",
+      "category": "basic_aggregation",
+      "difficulty": "easy",
+      "question": "What is the total revenue?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q02",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            32262347.35
+          ]
+        ]
+      },
+      "notes": "Dictionary: revenue = net_revenue (net sales minus approved refunds) of completed orders."
+    },
+    {
+      "id": "Q03",
+      "category": "basic_aggregation",
+      "difficulty": "easy",
+      "question": "How many orders were cancelled?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q03",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "cancelled_orders"
+        ],
+        "rows": [
+          [
+            168
+          ]
+        ]
+      },
+      "notes": "Uses base table orders (cancelled orders are not in v_orders). Doubles as a 'safe word' check."
+    },
+    {
+      "id": "Q04",
+      "category": "basic_aggregation",
+      "difficulty": "easy",
+      "question": "How many orders have been completed?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q04",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "completed_orders"
+        ],
+        "rows": [
+          [
+            1803
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "Q05",
+      "category": "basic_aggregation",
+      "difficulty": "easy",
+      "question": "What is the total gross profit?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q05",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "gross_profit_inr"
+        ],
+        "rows": [
+          [
+            5403721.81
+          ]
+        ]
+      },
+      "notes": "Dictionary gross_profit = net revenue minus COGS of kept units."
+    },
+    {
+      "id": "Q06",
+      "category": "basic_aggregation",
+      "difficulty": "easy",
+      "question": "What is the total discount given to customers?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q06",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "total_discount_inr"
+        ],
+        "rows": [
+          [
+            1844695.5
+          ]
+        ]
+      },
+      "notes": "Discounts on completed order lines."
+    },
+    {
+      "id": "Q07",
+      "category": "filtering_sorting",
+      "difficulty": "easy",
+      "question": "What are the five most expensive products?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q07",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "product_name"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "product_name",
+          "category",
+          "unit_price_inr"
+        ],
+        "rows": [
+          [
+            "Urban Charger",
+            "Electronics",
+            76829.0
+          ],
+          [
+            "Classic Smartwatch",
+            "Electronics",
+            72329.0
+          ],
+          [
+            "Active Phone Lite",
+            "Electronics",
+            62309.0
+          ],
+          [
+            "Royal Laptop Pro",
+            "Electronics",
+            57799.0
+          ],
+          [
+            "Eco Laptop Pro",
+            "Electronics",
+            53989.0
+          ]
+        ]
+      },
+      "notes": "Ranked by list price (products.unit_price_paise)."
+    },
+    {
+      "id": "Q08",
+      "category": "filtering_sorting",
+      "difficulty": "medium",
+      "question": "Show the top 10 customers by revenue.",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q08",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "customer_name"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "customer_name",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "Meera Singh",
+            1856256.35
+          ],
+          [
+            "Karan Menon",
+            1261411.05
+          ],
+          [
+            "Shreya Verma",
+            1236094.7
+          ],
+          [
+            "Arjun Yadav",
+            628988.55
+          ],
+          [
+            "Meera Gupta",
+            576531.05
+          ],
+          [
+            "Karan Banerjee",
+            459942.0
+          ],
+          [
+            "Amit Chatterjee",
+            443337.75
+          ],
+          [
+            "Meera Gupta",
+            345538.85
+          ],
+          [
+            "Tanvi Mehta",
+            321630.65
+          ],
+          [
+            "Shreya Patel",
+            301424.0
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "Q09",
+      "category": "filtering_sorting",
+      "difficulty": "easy",
+      "question": "List Electronics products by revenue, highest first.",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q09",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "product_name"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "product_name",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "Urban Charger",
+            2946392.15
+          ],
+          [
+            "Classic Smartwatch",
+            2437487.3
+          ],
+          [
+            "Active Phone Lite",
+            2417589.2
+          ],
+          [
+            "Royal Laptop Pro",
+            2387098.7
+          ],
+          [
+            "Eco Laptop Pro",
+            1930106.75
+          ],
+          [
+            "Active Phone Max",
+            1911013.0
+          ],
+          [
+            "Urban Notebook 14",
+            1698820.2
+          ],
+          [
+            "Prime Notebook 14",
+            1690229.25
+          ],
+          [
+            "Active Headphones",
+            1373786.1
+          ],
+          [
+            "Pure Speaker",
+            1183220.85
+          ],
+          [
+            "Nova Phone Lite",
+            775357.25
+          ],
+          [
+            "Pure Notebook 14",
+            703471.5
+          ],
+          [
+            "Bold Fitness Band",
+            652054.7
+          ],
+          [
+            "Swift Fitness Band",
+            342359.7
+          ],
+          [
+            "Urban Speaker",
+            325315.25
+          ],
+          [
+            "Bold Smartwatch",
+            302119.2
+          ],
+          [
+            "Active Charger",
+            255720.55
+          ],
+          [
+            "Royal Power Bank",
+            234484.65
+          ],
+          [
+            "Royal Phone Lite",
+            212636.55
+          ],
+          [
+            "Urban Phone Max",
+            142374.05
+          ],
+          [
+            "Eco Power Bank",
+            108087.75
+          ],
+          [
+            "Pure Headphones",
+            96017.9
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "Q10",
+      "category": "filtering_sorting",
+      "difficulty": "medium",
+      "question": "Show the 10 largest online orders in 2026 by order value.",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q10",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "order_id"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "order_id",
+          "order_date",
+          "order_value_inr"
+        ],
+        "rows": [
+          [
+            1610,
+            "2026-08-17",
+            148161.7
+          ],
+          [
+            1590,
+            "2026-08-10",
+            140579.1
+          ],
+          [
+            1740,
+            "2026-10-02",
+            139978.65
+          ],
+          [
+            1406,
+            "2026-05-29",
+            132120.55
+          ],
+          [
+            1451,
+            "2026-06-19",
+            131658.1
+          ],
+          [
+            1818,
+            "2026-10-20",
+            126957.15
+          ],
+          [
+            1047,
+            "2026-01-10",
+            118002.7
+          ],
+          [
+            1711,
+            "2026-09-22",
+            112542.85
+          ],
+          [
+            1799,
+            "2026-10-16",
+            111425.65
+          ],
+          [
+            1063,
+            "2026-01-18",
+            101175.8
+          ]
+        ]
+      },
+      "notes": "Order value = net sales of the order (the AOV basis in the dictionary)."
+    },
+    {
+      "id": "Q11",
+      "category": "joins_grouping",
+      "difficulty": "easy",
+      "question": "Which region has the highest completed-order revenue?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q11",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "region"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "prefix_ok": true,
+        "columns": [
+          "region",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "North",
+            10769442.95
+          ]
+        ]
+      },
+      "notes": "Region = selling store's region. A ranked list whose first row matches is accepted."
+    },
+    {
+      "id": "Q12",
+      "category": "joins_grouping",
+      "difficulty": "medium",
+      "question": "Show revenue and gross profit by product category.",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q12",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "category"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "category",
+          "net_revenue_inr",
+          "gross_profit_inr"
+        ],
+        "rows": [
+          [
+            "Beauty",
+            776341.0,
+            361971.75
+          ],
+          [
+            "Electronics",
+            24125742.55,
+            2697491.5
+          ],
+          [
+            "Fashion",
+            1281243.85,
+            531104.28
+          ],
+          [
+            "Grocery",
+            749721.05,
+            101665.89
+          ],
+          [
+            "Home & Kitchen",
+            3340355.3,
+            1125367.05
+          ],
+          [
+            "Sports",
+            1988943.6,
+            586121.34
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "Q13",
+      "category": "joins_grouping",
+      "difficulty": "medium",
+      "question": "Which customer segment generates the most gross profit?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q13",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "customer_segment"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "prefix_ok": true,
+        "columns": [
+          "customer_segment",
+          "gross_profit_inr"
+        ],
+        "rows": [
+          [
+            "Consumer",
+            3743475.3
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "Q14",
+      "category": "joins_grouping",
+      "difficulty": "easy",
+      "question": "Compare online and offline net revenue.",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q14",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "channel"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "channel",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "offline",
+            13888537.0
+          ],
+          [
+            "online",
+            18373810.35
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "Q15",
+      "category": "joins_grouping",
+      "difficulty": "medium",
+      "question": "Which category has the highest return rate?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q15",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "category"
+        ],
+        "tolerance": {
+          "abs": 0.06,
+          "rel": 0.0
+        },
+        "prefix_ok": true,
+        "columns": [
+          "category",
+          "return_rate_pct"
+        ],
+        "rows": [
+          [
+            "Electronics",
+            5.69
+          ]
+        ]
+      },
+      "notes": "Return rate = approved returned units / units sold (dictionary); unit-based, not value-based."
+    },
+    {
+      "id": "Q16",
+      "category": "joins_grouping",
+      "difficulty": "medium",
+      "question": "Which 5 states generate the most revenue?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q16",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "customer_state"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "customer_state",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "Maharashtra",
+            4307549.1
+          ],
+          [
+            "Gujarat",
+            3816304.0
+          ],
+          [
+            "Haryana",
+            3766609.55
+          ],
+          [
+            "Delhi",
+            3756225.8
+          ],
+          [
+            "Kerala",
+            3046638.95
+          ]
+        ]
+      },
+      "notes": "Only customer home state exists in the data (stores have city/region), so 'state' = customer_state."
+    },
+    {
+      "id": "Q17",
+      "category": "time_series",
+      "difficulty": "easy",
+      "question": "Show monthly revenue for 2026.",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q17",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "order_month"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "order_month",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "2026-01",
+            1168315.5
+          ],
+          [
+            "2026-02",
+            1174625.65
+          ],
+          [
+            "2026-03",
+            1865132.45
+          ],
+          [
+            "2026-04",
+            1386106.5
+          ],
+          [
+            "2026-05",
+            1598424.6
+          ],
+          [
+            "2026-06",
+            1562535.65
+          ],
+          [
+            "2026-07",
+            1323041.7
+          ],
+          [
+            "2026-08",
+            1685256.3
+          ],
+          [
+            "2026-09",
+            1795170.15
+          ],
+          [
+            "2026-10",
+            2443592.3
+          ],
+          [
+            "2026-11",
+            1757307.8
+          ]
+        ]
+      },
+      "notes": "2026 data ends 2026-11-30 (11 months)."
+    },
+    {
+      "id": "Q18",
+      "category": "time_series",
+      "difficulty": "medium",
+      "question": "How many orders were completed in each quarter?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q18",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "order_quarter"
+        ],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "order_quarter",
+          "completed_orders"
+        ],
+        "rows": [
+          [
+            "2025-Q1",
+            184
+          ],
+          [
+            "2025-Q2",
+            210
+          ],
+          [
+            "2025-Q3",
+            235
+          ],
+          [
+            "2025-Q4",
+            316
+          ],
+          [
+            "2026-Q1",
+            210
+          ],
+          [
+            "2026-Q2",
+            202
+          ],
+          [
+            "2026-Q3",
+            227
+          ],
+          [
+            "2026-Q4",
+            219
+          ]
+        ]
+      },
+      "notes": "2026-Q4 is partial (October-November)."
+    },
+    {
+      "id": "Q19",
+      "category": "time_series",
+      "difficulty": "medium",
+      "question": "Show monthly net revenue by channel for 2026.",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q19",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "order_month",
+          "channel"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "order_month",
+          "channel",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "2026-01",
+            "offline",
+            478021.1
+          ],
+          [
+            "2026-01",
+            "online",
+            690294.4
+          ],
+          [
+            "2026-02",
+            "offline",
+            467118.95
+          ],
+          [
+            "2026-02",
+            "online",
+            707506.7
+          ],
+          [
+            "2026-03",
+            "offline",
+            850390.55
+          ],
+          [
+            "2026-03",
+            "online",
+            1014741.9
+          ],
+          [
+            "2026-04",
+            "offline",
+            816736.8
+          ],
+          [
+            "2026-04",
+            "online",
+            569369.7
+          ],
+          [
+            "2026-05",
+            "offline",
+            654457.55
+          ],
+          [
+            "2026-05",
+            "online",
+            943967.05
+          ],
+          [
+            "2026-06",
+            "offline",
+            510954.7
+          ],
+          [
+            "2026-06",
+            "online",
+            1051580.95
+          ],
+          [
+            "2026-07",
+            "offline",
+            478065.15
+          ],
+          [
+            "2026-07",
+            "online",
+            844976.55
+          ],
+          [
+            "2026-08",
+            "offline",
+            580228.65
+          ],
+          [
+            "2026-08",
+            "online",
+            1105027.65
+          ],
+          [
+            "2026-09",
+            "offline",
+            1235912.75
+          ],
+          [
+            "2026-09",
+            "online",
+            559257.4
+          ],
+          [
+            "2026-10",
+            "offline",
+            867666.5
+          ],
+          [
+            "2026-10",
+            "online",
+            1575925.8
+          ],
+          [
+            "2026-11",
+            "offline",
+            619601.45
+          ],
+          [
+            "2026-11",
+            "online",
+            1137706.35
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "Q20",
+      "category": "time_series",
+      "difficulty": "medium",
+      "question": "Which month had the highest revenue?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q20",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "order_month"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "prefix_ok": true,
+        "columns": [
+          "order_month",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "2026-10",
+            2443592.3
+          ]
+        ]
+      },
+      "notes": "Across the whole data window 2025-01..2026-11."
+    },
+    {
+      "id": "Q21",
+      "category": "business_metric",
+      "difficulty": "easy",
+      "question": "What is the average order value?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q21",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "average_order_value_inr"
+        ],
+        "rows": [
+          [
+            18794.69
+          ]
+        ]
+      },
+      "notes": "Dictionary AOV = average NET SALES per completed order (before refunds)."
+    },
+    {
+      "id": "Q22",
+      "category": "business_metric",
+      "difficulty": "medium",
+      "question": "What percentage of purchasing customers are repeat customers?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q22",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.06,
+          "rel": 0.0
+        },
+        "columns": [
+          "repeat_customer_rate_pct"
+        ],
+        "rows": [
+          [
+            76.58
+          ]
+        ]
+      },
+      "notes": "Customers with >=2 completed orders / customers with >=1 completed order."
+    },
+    {
+      "id": "Q23",
+      "category": "business_metric",
+      "difficulty": "easy",
+      "question": "What is the overall return rate?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q23",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.06,
+          "rel": 0.0
+        },
+        "columns": [
+          "return_rate_pct"
+        ],
+        "rows": [
+          [
+            3.01
+          ]
+        ]
+      },
+      "notes": "Unit-based approved return rate over completed orders."
+    },
+    {
+      "id": "Q24",
+      "category": "business_metric",
+      "difficulty": "medium",
+      "question": "How much money has been collected from successful payments?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q24",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "collected_payments_inr"
+        ],
+        "rows": [
+          [
+            33886821.5
+          ]
+        ]
+      },
+      "notes": "Payments with status success; failed/pending attempts ignored."
+    },
+    {
+      "id": "Q25",
+      "category": "business_metric",
+      "difficulty": "hard",
+      "question": "Which products had the largest revenue decline from 2025 to 2026?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q25",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "product_name"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "prefix_ok": true,
+        "columns": [
+          "product_name",
+          "revenue_decline_inr"
+        ],
+        "rows": [
+          [
+            "Pure Speaker",
+            188261.85
+          ],
+          [
+            "Nova Mixer Grinder",
+            145027.05
+          ],
+          [
+            "Eco Side Table",
+            116192.65
+          ],
+          [
+            "Active Phone Max",
+            103298.0
+          ],
+          [
+            "Royal Cricket Bat",
+            86884.2
+          ]
+        ]
+      },
+      "notes": "Decline = revenue 2025 minus revenue 2026 per product, positive declines only, ranked; 2026 has only 11 months, so decline is not like-for-like (dictionary global rule data_window). A longer ranked list whose leading rows match is accepted."
+    },
+    {
+      "id": "Q26",
+      "category": "business_metric",
+      "difficulty": "hard",
+      "question": "What is the cancellation rate?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q26",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.06,
+          "rel": 0.0
+        },
+        "columns": [
+          "cancellation_rate_pct"
+        ],
+        "rows": [
+          [
+            8.4
+          ]
+        ]
+      },
+      "notes": "Not defined in the dictionary: cancelled orders / all orders placed (completed+cancelled+pending)."
+    },
+    {
+      "id": "Q27",
+      "category": "business_metric",
+      "difficulty": "easy",
+      "question": "How many customers bought something in 2026?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q27",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "purchasing_customers"
+        ],
+        "rows": [
+          [
+            317
+          ]
+        ]
+      },
+      "notes": "unique_customers metric for 2026."
+    },
+    {
+      "id": "Q28",
+      "category": "business_metric",
+      "difficulty": "medium",
+      "question": "What percentage of total revenue does each region contribute?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_Q28",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "region"
+        ],
+        "tolerance": {
+          "abs": 0.06,
+          "rel": 0.0
+        },
+        "columns": [
+          "region",
+          "revenue_share_pct"
+        ],
+        "rows": [
+          [
+            "East",
+            15.25
+          ],
+          [
+            "North",
+            33.38
+          ],
+          [
+            "South",
+            24.67
+          ],
+          [
+            "West",
+            26.7
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "Q29",
+      "category": "ambiguity_unsupported",
+      "difficulty": "medium",
+      "question": "Show me the best products.",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": null,
+      "expected": {
+        "type": "clarification",
+        "allowed_outcomes": [
+          "clarification_required"
+        ]
+      },
+      "notes": "Ambiguous: 'best' by revenue, profit, units, margin? A clarification question is the expected outcome."
+    },
+    {
+      "id": "Q30",
+      "category": "ambiguity_unsupported",
+      "difficulty": "easy",
+      "question": "How much did we spend on marketing last year?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": null,
+      "expected": {
+        "type": "unsupported",
+        "allowed_outcomes": [
+          "unsupported"
+        ]
+      },
+      "notes": "The dataset has no marketing/spend data; 'unsupported' is the expected outcome."
+    },
+    {
+      "id": "S1-T1",
+      "category": "joins_grouping",
+      "difficulty": "easy",
+      "question": "Show net revenue by region for 2026.",
+      "sequence_id": "S1",
+      "turn": 1,
+      "depends_on": null,
+      "reference_sql_id": "R_S1_T1",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "region"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "region",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "East",
+            2732899.4
+          ],
+          [
+            "North",
+            5611761.9
+          ],
+          [
+            "South",
+            4477581.25
+          ],
+          [
+            "West",
+            4937266.05
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "S1-T2",
+      "category": "context_followup",
+      "difficulty": "medium",
+      "question": "What about only Electronics?",
+      "sequence_id": "S1",
+      "turn": 2,
+      "depends_on": "S1-T1",
+      "reference_sql_id": "R_S1_T2",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "region"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "region",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "East",
+            2039293.75
+          ],
+          [
+            "North",
+            4381909.3
+          ],
+          [
+            "South",
+            3687491.3
+          ],
+          [
+            "West",
+            3984192.5
+          ]
+        ]
+      },
+      "notes": "Inherits metric, region grouping and 2026; adds category = Electronics."
+    },
+    {
+      "id": "S1-T3",
+      "category": "context_followup",
+      "difficulty": "hard",
+      "question": "Compare that with the previous year.",
+      "sequence_id": "S1",
+      "turn": 3,
+      "depends_on": "S1-T2",
+      "reference_sql_id": "R_S1_T3",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "region"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "region",
+          "revenue_2026_inr",
+          "revenue_2025_inr"
+        ],
+        "rows": [
+          [
+            "East",
+            2039293.75,
+            1448959.15
+          ],
+          [
+            "North",
+            4381909.3,
+            3545209.85
+          ],
+          [
+            "South",
+            3687491.3,
+            2391728.15
+          ],
+          [
+            "West",
+            3984192.5,
+            2646958.55
+          ]
+        ]
+      },
+      "notes": "Wide layout expected: region, revenue_2026, revenue_2025 for Electronics (columns matched by name or, if named differently, by position)."
+    },
+    {
+      "id": "S2-T1",
+      "category": "joins_grouping",
+      "difficulty": "easy",
+      "question": "Rank the regions by revenue.",
+      "sequence_id": "S2",
+      "turn": 1,
+      "depends_on": null,
+      "reference_sql_id": "R_S2_T1",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "region"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "region",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "North",
+            10769442.95
+          ],
+          [
+            "West",
+            8615472.8
+          ],
+          [
+            "South",
+            7958046.9
+          ],
+          [
+            "East",
+            4919384.7
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "S2-T2",
+      "category": "context_followup",
+      "difficulty": "medium",
+      "question": "Show the top three products in the best-performing region.",
+      "sequence_id": "S2",
+      "turn": 2,
+      "depends_on": "S2-T1",
+      "reference_sql_id": "R_S2_T2",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "product_name"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "product_name",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "Urban Charger",
+            987252.65
+          ],
+          [
+            "Royal Laptop Pro",
+            814965.9
+          ],
+          [
+            "Classic Smartwatch",
+            773920.3
+          ]
+        ]
+      },
+      "notes": "Best-performing region = first row of the previous ranking (all-time revenue)."
+    },
+    {
+      "id": "S2-T3",
+      "category": "context_followup",
+      "difficulty": "hard",
+      "question": "And the bottom three?",
+      "sequence_id": "S2",
+      "turn": 3,
+      "depends_on": "S2-T2",
+      "reference_sql_id": "R_S2_T3",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "product_name"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "product_name",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "Zen T-Shirt Set",
+            2621.35
+          ],
+          [
+            "Prime Tea Leaves",
+            2814.3
+          ],
+          [
+            "Smart Hair Oil",
+            3033.45
+          ]
+        ]
+      },
+      "notes": "Same region and metric as the previous turn, ascending; every product has sales in that region."
+    },
+    {
+      "id": "S3-T1",
+      "category": "joins_grouping",
+      "difficulty": "easy",
+      "question": "Show completed orders by channel.",
+      "sequence_id": "S3",
+      "turn": 1,
+      "depends_on": null,
+      "reference_sql_id": "R_S3_T1",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "channel"
+        ],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "channel",
+          "completed_orders"
+        ],
+        "rows": [
+          [
+            "offline",
+            796
+          ],
+          [
+            "online",
+            1007
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "S3-T2",
+      "category": "context_followup",
+      "difficulty": "easy",
+      "question": "Only for 2026.",
+      "sequence_id": "S3",
+      "turn": 2,
+      "depends_on": "S3-T1",
+      "reference_sql_id": "R_S3_T2",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "channel"
+        ],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "channel",
+          "completed_orders"
+        ],
+        "rows": [
+          [
+            "offline",
+            383
+          ],
+          [
+            "online",
+            475
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "S3-T3",
+      "category": "context_followup",
+      "difficulty": "medium",
+      "question": "Now show the same by region.",
+      "sequence_id": "S3",
+      "turn": 3,
+      "depends_on": "S3-T2",
+      "reference_sql_id": "R_S3_T3",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "region"
+        ],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "region",
+          "completed_orders"
+        ],
+        "rows": [
+          [
+            "East",
+            142
+          ],
+          [
+            "North",
+            286
+          ],
+          [
+            "South",
+            195
+          ],
+          [
+            "West",
+            235
+          ]
+        ]
+      },
+      "notes": "Replaces the channel grouping with region and keeps the 2026 filter."
+    },
+    {
+      "id": "S4-T1",
+      "category": "basic_aggregation",
+      "difficulty": "easy",
+      "question": "How many orders were completed in 2025?",
+      "sequence_id": "S4",
+      "turn": 1,
+      "depends_on": null,
+      "reference_sql_id": "R_S4_T1",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "completed_orders"
+        ],
+        "rows": [
+          [
+            945
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "S4-T2",
+      "category": "context_followup",
+      "difficulty": "easy",
+      "question": "And in 2026?",
+      "sequence_id": "S4",
+      "turn": 2,
+      "depends_on": "S4-T1",
+      "reference_sql_id": "R_S4_T2",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "completed_orders"
+        ],
+        "rows": [
+          [
+            858
+          ]
+        ]
+      },
+      "notes": ""
+    }
+  ],
+  "verification": {
+    "db_sha256": "5d0f732b4758b39f72adcf1d410e0dd5fba88c6e4263b6ebe37faf3e86a477b4",
+    "verified_at": "2026-12-15T12:07:25+00:00",
+    "references": 39,
+    "independent_checks": 39
+  }
+}

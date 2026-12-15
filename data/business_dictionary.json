@@ -1,0 +1,151 @@
+{
+  "version": "1.0.0",
+  "dataset_version": "retailiq-1.0",
+  "currency": "INR",
+  "global_rules": {
+    "revenue_recognised_orders": "Only orders with order_status = 'completed' contribute to sales, revenue and profit. Cancelled and pending orders are excluded. The approved views v_sales_lines and v_orders already contain completed orders only.",
+    "discounts": "Discounts are stored per order line (order_items.discount_amount_paise) as a total for the line, not per unit. Net sales = gross sales - discounts.",
+    "returns_and_refunds": "Only return_status = 'approved' returns count. Refunds reduce net revenue. Returned units are assumed restocked, so their cost is removed from COGS.",
+    "reporting_date": "All period filters use orders.order_date (the order date). Refunds are attributed to the ORIGINAL order's date, not to return_date.",
+    "zero_denominators": "Ratios return NULL (shown as 'n/a') when the denominator is zero; NULLs are never treated as zero.",
+    "money_units": "Base tables store integer paise. Views expose INR (2 decimals). Always prefer the views for money.",
+    "data_window": "Orders span 2025-01-01 to 2026-11-30. 2026 is therefore a partial year (11 months); say so when comparing 2026 with 2025 totals.",
+    "region": "Region comes from the SELLING/FULFILLING STORE (stores.region), not from the customer's home city."
+  },
+  "grains": {
+    "v_sales_lines": "one row per completed order line (order item)",
+    "v_orders": "one row per completed order",
+    "customers": "one row per customer",
+    "orders": "one row per order, ALL statuses",
+    "order_items": "one row per order line, ALL statuses",
+    "payments": "one row per payment attempt (an order can have several: failed then success)",
+    "returns": "one row per return request against one order line"
+  },
+  "metrics": [
+    {
+      "id": "gross_sales", "name": "Gross sales", "unit": "INR",
+      "definition": "Quantity x list unit price of completed order lines, before discounts and refunds.",
+      "sql": "SUM(gross_sales_inr)", "source": "v_sales_lines",
+      "tables": ["order_items", "orders"], "columns": ["order_items.quantity", "order_items.unit_price_paise"],
+      "dimensions": ["order_month", "order_quarter", "order_year", "region", "store_name", "channel", "category", "subcategory", "product_name", "customer_segment", "customer_state"],
+      "synonyms": ["gross revenue", "sales before discount", "list sales"],
+      "caveats": ["Excludes cancelled and pending orders."]
+    },
+    {
+      "id": "discounts", "name": "Discounts", "unit": "INR",
+      "definition": "Total discount value given on completed order lines.",
+      "sql": "SUM(discount_inr)", "source": "v_sales_lines",
+      "tables": ["order_items"], "columns": ["order_items.discount_amount_paise"],
+      "dimensions": ["order_month", "order_quarter", "order_year", "region", "store_name", "channel", "category", "product_name", "customer_segment"],
+      "synonyms": ["discount amount", "total discount", "discount given"],
+      "caveats": ["Discount is a line total, not per unit."]
+    },
+    {
+      "id": "net_sales", "name": "Net sales", "unit": "INR",
+      "definition": "Gross sales minus discounts, before refunds.",
+      "sql": "SUM(net_sales_inr)", "source": "v_sales_lines",
+      "tables": ["order_items"], "columns": ["order_items.quantity", "order_items.unit_price_paise", "order_items.discount_amount_paise"],
+      "dimensions": ["order_month", "order_quarter", "order_year", "region", "store_name", "channel", "category", "subcategory", "product_name", "customer_segment"],
+      "synonyms": ["sales", "sales after discount"],
+      "caveats": ["Refunds are NOT deducted; use net_revenue for that."]
+    },
+    {
+      "id": "net_revenue", "name": "Net revenue", "unit": "INR",
+      "definition": "Net sales minus approved refunds. THIS IS WHAT QUERYLENS MEANS BY 'revenue' unless the user says otherwise.",
+      "sql": "SUM(net_revenue_inr)", "source": "v_sales_lines",
+      "tables": ["order_items", "returns"], "columns": ["order_items.discount_amount_paise", "returns.refund_amount_paise"],
+      "dimensions": ["order_month", "order_quarter", "order_year", "region", "store_name", "channel", "category", "subcategory", "product_name", "customer_segment", "customer_state"],
+      "synonyms": ["revenue", "sales revenue", "turnover", "income", "completed-order revenue", "top line"],
+      "caveats": ["Refunds are attributed to the original order date."]
+    },
+    {
+      "id": "gross_profit", "name": "Gross profit", "unit": "INR",
+      "definition": "Net revenue minus cost of goods sold (COGS). COGS = unit cost x units kept (sold minus approved returned units; returned units are restocked).",
+      "sql": "SUM(gross_profit_inr)", "source": "v_sales_lines",
+      "tables": ["order_items", "returns"], "columns": ["order_items.unit_cost_paise", "returns.returned_quantity"],
+      "dimensions": ["order_month", "order_quarter", "order_year", "region", "store_name", "channel", "category", "subcategory", "product_name", "customer_segment"],
+      "synonyms": ["profit", "gross margin amount", "margin", "earnings"],
+      "caveats": ["No operating costs, shipping or payment fees are modelled."]
+    },
+    {
+      "id": "completed_orders", "name": "Completed orders", "unit": "count",
+      "definition": "Number of orders with status 'completed'.",
+      "sql": "COUNT(*)", "source": "v_orders",
+      "tables": ["orders"], "columns": ["orders.order_status"],
+      "dimensions": ["order_month", "order_quarter", "order_year", "region", "store_name", "channel", "customer_segment"],
+      "synonyms": ["orders", "number of orders", "order count", "order volume"],
+      "caveats": ["Use the orders table (not v_orders) to count cancelled or pending orders."]
+    },
+    {
+      "id": "average_order_value", "name": "Average order value (AOV)", "unit": "INR",
+      "definition": "Average net sales per completed order (net sales / completed orders).",
+      "sql": "ROUND(AVG(net_sales_inr), 2)", "source": "v_orders",
+      "tables": ["orders", "order_items"], "columns": [],
+      "dimensions": ["order_month", "order_quarter", "order_year", "region", "store_name", "channel", "customer_segment"],
+      "synonyms": ["AOV", "average basket", "average order size", "average order value", "avg order value", "basket size"],
+      "caveats": ["Uses net sales (after discount, before refunds)."]
+    },
+    {
+      "id": "unique_customers", "name": "Unique purchasing customers", "unit": "count",
+      "definition": "Distinct customers with at least one completed order in scope.",
+      "sql": "COUNT(DISTINCT customer_id)", "source": "v_orders",
+      "tables": ["orders"], "columns": ["orders.customer_id"],
+      "dimensions": ["order_month", "order_quarter", "order_year", "region", "store_name", "channel", "customer_segment"],
+      "synonyms": ["active customers", "buyers", "purchasing customers", "customers who bought"],
+      "caveats": ["Registered customers (customers table) is a different, larger number: it includes people who never bought."]
+    },
+    {
+      "id": "repeat_customer_rate", "name": "Repeat customer rate", "unit": "percent",
+      "definition": "Share of purchasing customers who placed 2 or more completed orders in the scope: customers with >=2 completed orders / customers with >=1 completed order.",
+      "sql": "100.0 * COUNT(CASE WHEN n >= 2 THEN 1 END) / NULLIF(COUNT(*), 0) over a per-customer order-count subquery", "source": "v_orders",
+      "tables": ["orders"], "columns": ["orders.customer_id"],
+      "dimensions": ["order_year"],
+      "synonyms": ["repeat rate", "repeat purchase rate", "repeat buyers", "returning customers"],
+      "caveats": ["Needs a pre-aggregation: GROUP BY customer_id first, then count customers with >= 2 orders."]
+    },
+    {
+      "id": "returned_units", "name": "Returned units", "unit": "units",
+      "definition": "Units in approved returns.",
+      "sql": "SUM(returned_units)", "source": "v_sales_lines",
+      "tables": ["returns"], "columns": ["returns.returned_quantity"],
+      "dimensions": ["order_month", "order_year", "region", "category", "subcategory", "product_name", "channel"],
+      "synonyms": ["returns", "items returned", "units returned"],
+      "caveats": ["Only approved returns; rejected requests have refund 0 and are ignored."]
+    },
+    {
+      "id": "return_rate", "name": "Return rate", "unit": "percent",
+      "definition": "Approved returned units divided by units sold (completed orders), as a percentage.",
+      "sql": "ROUND(100.0 * SUM(returned_units) / NULLIF(SUM(quantity), 0), 2)", "source": "v_sales_lines",
+      "tables": ["returns", "order_items"], "columns": [],
+      "dimensions": ["order_month", "order_year", "region", "category", "subcategory", "product_name", "channel"],
+      "synonyms": ["return percentage", "returns rate", "share of units returned"],
+      "caveats": ["Unit-based, not value-based, and not cohort-based."]
+    },
+    {
+      "id": "collected_payments", "name": "Successfully collected payments", "unit": "INR",
+      "definition": "Sum of payments with payment_status = 'success'. Failed and pending attempts are ignored. Refunds are not netted off.",
+      "sql": "SUM(payment_amount_paise) / 100.0 FROM payments WHERE payment_status = 'success'", "source": "payments",
+      "tables": ["payments"], "columns": ["payments.payment_amount_paise", "payments.payment_status"],
+      "dimensions": ["payment_method", "payment_date"],
+      "synonyms": ["collections", "cash collected", "payments received", "successful payments"],
+      "caveats": ["For revenue questions use net_revenue; collected payments equals net sales of completed orders, before refunds."]
+    }
+  ],
+  "dimensions": [
+    {"id": "region", "column": "region", "description": "Store region: North, South, East, West"},
+    {"id": "category", "column": "category", "description": "Product category"},
+    {"id": "channel", "column": "channel", "description": "online or offline"},
+    {"id": "customer_segment", "column": "customer_segment", "description": "Consumer, Premium, Small Business"},
+    {"id": "order_month", "column": "order_month", "description": "YYYY-MM of order date"},
+    {"id": "order_year", "column": "order_year", "description": "Calendar year of order date"}
+  ],
+  "query_patterns": [
+    "Revenue/profit/sales questions -> query v_sales_lines (completed lines, rupees). Order counts / AOV / customers -> v_orders.",
+    "Never join v_sales_lines or order_items to payments or returns directly and then SUM: it multiplies rows (join fan-out). The views already pre-aggregate returns; use v_orders for collected_inr.",
+    "Return rate = SUM(returned_units) / SUM(quantity) from v_sales_lines.",
+    "For 'top N' always ORDER BY the metric DESC and apply LIMIT N, with a deterministic tie-break (add the dimension as second sort key).",
+    "Month-level time series: GROUP BY order_month ORDER BY order_month. Year filter: order_year = 2026. Date range: order_date BETWEEN 'YYYY-MM-DD' AND 'YYYY-MM-DD'.",
+    "Percent shares: 100.0 * part / NULLIF(total, 0), computed with a window SUM() OVER () or a scalar subquery.",
+    "Cancelled/pending/failed analysis must use the base tables orders and payments."
+  ]
+}

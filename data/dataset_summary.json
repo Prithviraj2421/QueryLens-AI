@@ -1,0 +1,38 @@
+{
+  "dataset_version": "retailiq-1.0",
+  "seed": 20260101,
+  "as_of": "2026-11-30",
+  "date_range": {
+    "first_order": "2025-01-01",
+    "last_order": "2026-11-30"
+  },
+  "row_counts": {
+    "customers": 500,
+    "stores": 12,
+    "products": 100,
+    "orders": 2000,
+    "order_items": 4972,
+    "payments": 2077,
+    "returns": 199
+  },
+  "content_sha256": "4518e372cee62db2abb33648ca177ba6a446aa4af000b85f01fc47fe14539cd8",
+  "order_status_counts": {
+    "cancelled": 168,
+    "completed": 1803,
+    "pending": 29
+  },
+  "payment_status_counts": {
+    "failed": 245,
+    "pending": 29,
+    "success": 1803
+  },
+  "return_status_counts": {
+    "approved": 186,
+    "rejected": 13
+  },
+  "money_unit": "integer paise in tables; INR (REAL, 2dp) in v_* views",
+  "net_revenue_by_year_inr": {
+    "2025": 14502838.75,
+    "2026": 17759508.6
+  }
+}

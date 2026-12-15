@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "dataset_version": "retailiq-1.0",
+  "purpose": "Re-worded versions of benchmark questions (synonyms, different structure). Each shares the expected result of its reference_id; a large gap between benchmark accuracy and holdout accuracy indicates overfitting to the benchmark wording.",
+  "paraphrases": [
+    {"id": "H01", "reference_id": "Q01", "question": "What is the number of people who have signed up as customers?"},
+    {"id": "H02", "reference_id": "Q02", "question": "What is our total turnover?"},
+    {"id": "H03", "reference_id": "Q03", "question": "What is the number of orders that got cancelled?"},
+    {"id": "H04", "reference_id": "Q05", "question": "What profit have we earned overall?"},
+    {"id": "H05", "reference_id": "Q11", "question": "Which area brings in the top turnover from completed orders?"},
+    {"id": "H06", "reference_id": "Q13", "question": "Which customer group earns us the most profit?"},
+    {"id": "H07", "reference_id": "Q14", "question": "How does turnover from online sales stack up against in-store sales?"},
+    {"id": "H08", "reference_id": "Q15", "question": "Which product category has the largest share of items sent back?"},
+    {"id": "H09", "reference_id": "Q17", "question": "Give me turnover for each month of 2026."},
+    {"id": "H10", "reference_id": "Q21", "question": "What is the typical basket value per order?"},
+    {"id": "H11", "reference_id": "Q22", "question": "What share of buyers have ordered more than once?"},
+    {"id": "H12", "reference_id": "Q24", "question": "What is the total of payments that went through successfully?"},
+    {"id": "H13", "reference_id": "Q25", "question": "Which items saw the biggest drop in turnover between 2025 and 2026?"},
+    {"id": "H14", "reference_id": "Q27", "question": "How many buyers did we have in 2026?"},
+    {"id": "H15", "reference_id": "Q04", "question": "How many orders have gone through to completion?"},
+    {"id": "H16", "reference_id": "Q12", "question": "Break down turnover and profit for every product category."}
+  ]
+}

@@ -1,0 +1,23 @@
+# secrets & env
+.env
+.env.*
+!.env.example
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# runtime state
+runtime/
+*.log
+# node
+node_modules/
+frontend/dist/
+# editor/os
+.vscode/
+.DS_Store
+Thumbs.db
+# local scratch
+reference/*.jpg
+reference/*.png
+.pytest_cache/
