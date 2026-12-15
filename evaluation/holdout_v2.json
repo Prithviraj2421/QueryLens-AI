@@ -1,0 +1,1716 @@
+{
+  "version": "2.0.0",
+  "dataset_version": "retailiq-1.0",
+  "purpose": "unseen final holdout; never used to tune the planner",
+  "questions": [
+    {
+      "id": "H01",
+      "category": "basic_aggregation",
+      "difficulty": "easy",
+      "question": "How many products do we have in the Beauty category?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H01",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "beauty_products"
+        ],
+        "rows": [
+          [
+            14
+          ]
+        ]
+      },
+      "notes": "Rows in products with category = Beauty (catalogue count, not sales)."
+    },
+    {
+      "id": "H02",
+      "category": "basic_aggregation",
+      "difficulty": "easy",
+      "question": "What is the total value of approved refunds?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H02",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "total_refund_inr"
+        ],
+        "rows": [
+          [
+            1624474.15
+          ]
+        ]
+      },
+      "notes": "Sum of returns.refund_amount_paise where return_status = 'approved'."
+    },
+    {
+      "id": "H03",
+      "category": "business_metric",
+      "difficulty": "medium",
+      "question": "What share of completed orders were placed online?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H03",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "online_order_share_pct"
+        ],
+        "rows": [
+          [
+            55.85
+          ]
+        ]
+      },
+      "notes": "Percent of completed orders with channel = online."
+    },
+    {
+      "id": "H04",
+      "category": "business_metric",
+      "difficulty": "medium",
+      "question": "What is our overall discount rate?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H04",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "discount_rate_pct"
+        ],
+        "rows": [
+          [
+            5.16
+          ]
+        ]
+      },
+      "notes": "Discount rate = total discounts / gross sales (completed lines) as a percent; stated here because the dictionary has no discount_rate metric."
+    },
+    {
+      "id": "H05",
+      "category": "basic_aggregation",
+      "difficulty": "easy",
+      "question": "How many orders are still pending?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H05",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "pending_orders"
+        ],
+        "rows": [
+          [
+            29
+          ]
+        ]
+      },
+      "notes": "Base table orders, status pending."
+    },
+    {
+      "id": "H06",
+      "category": "joins_grouping",
+      "difficulty": "medium",
+      "question": "How much money was successfully collected through each payment method?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H06",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "payment_method"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "payment_method",
+          "collected_inr"
+        ],
+        "rows": [
+          [
+            "UPI",
+            13296656.35
+          ],
+          [
+            "Credit Card",
+            7473071.4
+          ],
+          [
+            "Debit Card",
+            5578873.4
+          ],
+          [
+            "Cash on Delivery",
+            2977397.05
+          ],
+          [
+            "Wallet",
+            2715620.75
+          ],
+          [
+            "Net Banking",
+            1845202.55
+          ]
+        ]
+      },
+      "notes": "payments table, payment_status = success, grouped by method (collected_payments metric)."
+    },
+    {
+      "id": "H07",
+      "category": "joins_grouping",
+      "difficulty": "easy",
+      "question": "How many failed payment attempts did each payment method have?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H07",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "payment_method"
+        ],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "payment_method",
+          "failed_attempts"
+        ],
+        "rows": [
+          [
+            "UPI",
+            96
+          ],
+          [
+            "Credit Card",
+            46
+          ],
+          [
+            "Debit Card",
+            39
+          ],
+          [
+            "Cash on Delivery",
+            24
+          ],
+          [
+            "Wallet",
+            23
+          ],
+          [
+            "Net Banking",
+            17
+          ]
+        ]
+      },
+      "notes": "payments rows with status failed, counted per method."
+    },
+    {
+      "id": "H08",
+      "category": "joins_grouping",
+      "difficulty": "medium",
+      "question": "How many approved returns were there for each return reason?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H08",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "return_reason"
+        ],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "return_reason",
+          "approved_returns"
+        ],
+        "rows": [
+          [
+            "Defective",
+            54
+          ],
+          [
+            "Changed mind",
+            46
+          ],
+          [
+            "Not as described",
+            46
+          ],
+          [
+            "Size/fit issue",
+            21
+          ],
+          [
+            "Wrong item",
+            19
+          ]
+        ]
+      },
+      "notes": "Approved return requests (rows) per return_reason."
+    },
+    {
+      "id": "H09",
+      "category": "filtering_sorting",
+      "difficulty": "easy",
+      "question": "Which three stores bring in the most revenue?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H09",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "store_name"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "store_name",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "RetailIQ Jaipur High Street",
+            3911548.35
+          ],
+          [
+            "RetailIQ Delhi Flagship",
+            3610809.95
+          ],
+          [
+            "RetailIQ Hyderabad High Street",
+            3333279.5
+          ]
+        ]
+      },
+      "notes": "Top 3 by net_revenue, tie-break store_name."
+    },
+    {
+      "id": "H10",
+      "category": "filtering_sorting",
+      "difficulty": "medium",
+      "question": "Which 5 products have the lowest revenue?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H10",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "product_name"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "product_name",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "Bold Biscuit Box",
+            7755.55
+          ],
+          [
+            "Prime Tea Leaves",
+            9109.6
+          ],
+          [
+            "Zen Jacket",
+            9824.1
+          ],
+          [
+            "Zen Shampoo",
+            10239.6
+          ],
+          [
+            "Smart Hair Oil",
+            10687.95
+          ]
+        ]
+      },
+      "notes": "Bottom 5 by net_revenue among products (every product has sales), tie-break product_name."
+    },
+    {
+      "id": "H11",
+      "category": "filtering_sorting",
+      "difficulty": "easy",
+      "question": "How much revenue came from customers living in Maharashtra?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H11",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            4307549.1
+          ]
+        ]
+      },
+      "notes": "customer_state (home state of the customer) = Maharashtra."
+    },
+    {
+      "id": "H12",
+      "category": "filtering_sorting",
+      "difficulty": "medium",
+      "question": "How many completed orders did Premium customers place online?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H12",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "completed_orders"
+        ],
+        "rows": [
+          [
+            195
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "H13",
+      "category": "business_metric",
+      "difficulty": "medium",
+      "question": "What is the return rate for Smartphones?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H13",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "return_rate_pct"
+        ],
+        "rows": [
+          [
+            5.32
+          ]
+        ]
+      },
+      "notes": "Unit-based return rate for subcategory Smartphones."
+    },
+    {
+      "id": "H14",
+      "category": "time_series",
+      "difficulty": "easy",
+      "question": "How many orders were completed in each month of 2025?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H14",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "order_month"
+        ],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "order_month",
+          "completed_orders"
+        ],
+        "rows": [
+          [
+            "2025-01",
+            68
+          ],
+          [
+            "2025-02",
+            53
+          ],
+          [
+            "2025-03",
+            63
+          ],
+          [
+            "2025-04",
+            79
+          ],
+          [
+            "2025-05",
+            81
+          ],
+          [
+            "2025-06",
+            50
+          ],
+          [
+            "2025-07",
+            61
+          ],
+          [
+            "2025-08",
+            104
+          ],
+          [
+            "2025-09",
+            70
+          ],
+          [
+            "2025-10",
+            110
+          ],
+          [
+            "2025-11",
+            128
+          ],
+          [
+            "2025-12",
+            78
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "H15",
+      "category": "time_series",
+      "difficulty": "medium",
+      "question": "What was our revenue in each quarter of 2025?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H15",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "order_quarter"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "order_quarter",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "2025-Q1",
+            2806682.4
+          ],
+          [
+            "2025-Q2",
+            2823991.3
+          ],
+          [
+            "2025-Q3",
+            3559123.3
+          ],
+          [
+            "2025-Q4",
+            5313041.75
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "H16",
+      "category": "joins_grouping",
+      "difficulty": "easy",
+      "question": "List all stores with their region and total revenue, highest first.",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H16",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "store_name"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "store_name",
+          "region",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "RetailIQ Jaipur High Street",
+            "North",
+            3911548.35
+          ],
+          [
+            "RetailIQ Delhi Flagship",
+            "North",
+            3610809.95
+          ],
+          [
+            "RetailIQ Hyderabad High Street",
+            "South",
+            3333279.5
+          ],
+          [
+            "RetailIQ Gurugram Mall",
+            "North",
+            3247084.65
+          ],
+          [
+            "RetailIQ Mumbai Flagship",
+            "West",
+            3066096.3
+          ],
+          [
+            "RetailIQ Pune Mall",
+            "West",
+            2931784.25
+          ],
+          [
+            "RetailIQ Bengaluru Flagship",
+            "South",
+            2747447.7
+          ],
+          [
+            "RetailIQ Ahmedabad High Street",
+            "West",
+            2617592.25
+          ],
+          [
+            "RetailIQ Patna High Street",
+            "East",
+            2053520.85
+          ],
+          [
+            "RetailIQ Chennai Mall",
+            "South",
+            1877319.7
+          ],
+          [
+            "RetailIQ Bhubaneswar Mall",
+            "East",
+            1648182.8
+          ],
+          [
+            "RetailIQ Kolkata Flagship",
+            "East",
+            1217681.05
+          ]
+        ]
+      },
+      "notes": "All 12 stores, no LIMIT."
+    },
+    {
+      "id": "H17",
+      "category": "basic_aggregation",
+      "difficulty": "easy",
+      "question": "How many registered customers are there in each segment?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H17",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "segment"
+        ],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "segment",
+          "registered_customers"
+        ],
+        "rows": [
+          [
+            "Consumer",
+            332
+          ],
+          [
+            "Premium",
+            107
+          ],
+          [
+            "Small Business",
+            61
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "H18",
+      "category": "joins_grouping",
+      "difficulty": "medium",
+      "question": "Which payment method has the most successful payments?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H18",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "payment_method"
+        ],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "prefix_ok": true,
+        "columns": [
+          "payment_method",
+          "successful_payments"
+        ],
+        "rows": [
+          [
+            "UPI",
+            693
+          ],
+          [
+            "Credit Card",
+            370
+          ],
+          [
+            "Debit Card",
+            289
+          ],
+          [
+            "Cash on Delivery",
+            173
+          ],
+          [
+            "Wallet",
+            159
+          ],
+          [
+            "Net Banking",
+            119
+          ]
+        ]
+      },
+      "notes": "Count of successful payment rows per method; ranked list accepted if leading row matches."
+    },
+    {
+      "id": "H19",
+      "category": "business_metric",
+      "difficulty": "easy",
+      "question": "What is the average order value for online orders?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H19",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "average_order_value_inr"
+        ],
+        "rows": [
+          [
+            19102.4
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "H20",
+      "category": "joins_grouping",
+      "difficulty": "medium",
+      "question": "Show revenue by customer segment and channel.",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H20",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "customer_segment",
+          "channel"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "customer_segment",
+          "channel",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "Consumer",
+            "offline",
+            9769387.0
+          ],
+          [
+            "Consumer",
+            "online",
+            12074635.45
+          ],
+          [
+            "Premium",
+            "offline",
+            2150585.35
+          ],
+          [
+            "Premium",
+            "online",
+            3323419.3
+          ],
+          [
+            "Small Business",
+            "offline",
+            1968564.65
+          ],
+          [
+            "Small Business",
+            "online",
+            2975755.6
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "H21",
+      "category": "business_metric",
+      "difficulty": "hard",
+      "question": "What is the cancellation rate for online orders compared with offline orders?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H21",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "channel"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "channel",
+          "cancellation_rate_pct"
+        ],
+        "rows": [
+          [
+            "offline",
+            9.41
+          ],
+          [
+            "online",
+            7.59
+          ]
+        ]
+      },
+      "notes": "cancelled / all orders per channel, percent (base table orders)."
+    },
+    {
+      "id": "H22",
+      "category": "joins_grouping",
+      "difficulty": "hard",
+      "question": "Which store type has the highest average order value?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H22",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "store_type"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "prefix_ok": true,
+        "columns": [
+          "store_type",
+          "average_order_value_inr"
+        ],
+        "rows": [
+          [
+            "High Street",
+            20504.97
+          ],
+          [
+            "Flagship",
+            18407.39
+          ],
+          [
+            "Mall",
+            17412.32
+          ]
+        ]
+      },
+      "notes": "Needs v_orders joined to stores for store_type."
+    },
+    {
+      "id": "H23",
+      "category": "basic_aggregation",
+      "difficulty": "easy",
+      "question": "How many customers signed up in 2025?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H23",
+      "expected": {
+        "type": "scalar",
+        "ordered": false,
+        "key_columns": [],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "customers_signed_up"
+        ],
+        "rows": [
+          [
+            120
+          ]
+        ]
+      },
+      "notes": "customers.signup_date in 2025."
+    },
+    {
+      "id": "H24",
+      "category": "business_metric",
+      "difficulty": "hard",
+      "question": "Which payment method has the highest failure rate?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": "R_H24",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "payment_method"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "prefix_ok": true,
+        "columns": [
+          "payment_method",
+          "failure_rate_pct"
+        ],
+        "rows": [
+          [
+            "Wallet",
+            12.5
+          ],
+          [
+            "Cash on Delivery",
+            12.06
+          ],
+          [
+            "Net Banking",
+            12.06
+          ],
+          [
+            "UPI",
+            11.97
+          ],
+          [
+            "Debit Card",
+            11.78
+          ],
+          [
+            "Credit Card",
+            10.95
+          ]
+        ]
+      },
+      "notes": "failed attempts / all attempts per method, percent."
+    },
+    {
+      "id": "H25",
+      "category": "joins_grouping",
+      "difficulty": "easy",
+      "question": "Show revenue by category for 2025.",
+      "sequence_id": "HS1",
+      "turn": 1,
+      "depends_on": null,
+      "reference_sql_id": "R_H25",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "category"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "category",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "Beauty",
+            393686.2
+          ],
+          [
+            "Electronics",
+            10032855.7
+          ],
+          [
+            "Fashion",
+            858470.45
+          ],
+          [
+            "Grocery",
+            341584.3
+          ],
+          [
+            "Home & Kitchen",
+            1754877.85
+          ],
+          [
+            "Sports",
+            1121364.25
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "H26",
+      "category": "context_followup",
+      "difficulty": "medium",
+      "question": "Only for the West region.",
+      "sequence_id": "HS1",
+      "turn": 2,
+      "depends_on": "H25",
+      "reference_sql_id": "R_H26",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "category"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "category",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "Beauty",
+            91032.15
+          ],
+          [
+            "Electronics",
+            2646958.55
+          ],
+          [
+            "Fashion",
+            207309.75
+          ],
+          [
+            "Grocery",
+            78391.8
+          ],
+          [
+            "Home & Kitchen",
+            425557.0
+          ],
+          [
+            "Sports",
+            228957.5
+          ]
+        ]
+      },
+      "notes": "Filter-only follow-up: keep metric (revenue), grouping (category) and year 2025."
+    },
+    {
+      "id": "H27",
+      "category": "context_followup",
+      "difficulty": "hard",
+      "question": "What about 2026 instead?",
+      "sequence_id": "HS1",
+      "turn": 3,
+      "depends_on": "H26",
+      "reference_sql_id": "R_H27",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "category"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "category",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "Beauty",
+            95398.55
+          ],
+          [
+            "Electronics",
+            3984192.5
+          ],
+          [
+            "Fashion",
+            111684.2
+          ],
+          [
+            "Grocery",
+            110230.35
+          ],
+          [
+            "Home & Kitchen",
+            405581.1
+          ],
+          [
+            "Sports",
+            230179.35
+          ]
+        ]
+      },
+      "notes": "Period change: keep metric, grouping and the West filter."
+    },
+    {
+      "id": "H28",
+      "category": "filtering_sorting",
+      "difficulty": "medium",
+      "question": "Which 5 stores had the most completed orders?",
+      "sequence_id": "HS2",
+      "turn": 1,
+      "depends_on": null,
+      "reference_sql_id": "R_H28",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "store_name"
+        ],
+        "tolerance": {
+          "abs": 0.0,
+          "rel": 0.0
+        },
+        "columns": [
+          "store_name",
+          "completed_orders"
+        ],
+        "rows": [
+          [
+            "RetailIQ Jaipur High Street",
+            222
+          ],
+          [
+            "RetailIQ Delhi Flagship",
+            218
+          ],
+          [
+            "RetailIQ Gurugram Mall",
+            211
+          ],
+          [
+            "RetailIQ Mumbai Flagship",
+            173
+          ],
+          [
+            "RetailIQ Hyderabad High Street",
+            151
+          ]
+        ]
+      },
+      "notes": "Ties broken by store_name."
+    },
+    {
+      "id": "H29",
+      "category": "context_followup",
+      "difficulty": "hard",
+      "question": "Show the same ranking but by revenue.",
+      "sequence_id": "HS2",
+      "turn": 2,
+      "depends_on": "H28",
+      "reference_sql_id": "R_H29",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "store_name"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "store_name",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "RetailIQ Jaipur High Street",
+            3911548.35
+          ],
+          [
+            "RetailIQ Delhi Flagship",
+            3610809.95
+          ],
+          [
+            "RetailIQ Hyderabad High Street",
+            3333279.5
+          ],
+          [
+            "RetailIQ Gurugram Mall",
+            3247084.65
+          ],
+          [
+            "RetailIQ Mumbai Flagship",
+            3066096.3
+          ]
+        ]
+      },
+      "notes": "Metric swap: top 5 stores ranked by revenue (not the same 5 stores)."
+    },
+    {
+      "id": "H30",
+      "category": "joins_grouping",
+      "difficulty": "medium",
+      "question": "What is the return rate by category?",
+      "sequence_id": "HS3",
+      "turn": 1,
+      "depends_on": null,
+      "reference_sql_id": "R_H30",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "category"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "category",
+          "return_rate_pct"
+        ],
+        "rows": [
+          [
+            "Beauty",
+            2.87
+          ],
+          [
+            "Electronics",
+            5.69
+          ],
+          [
+            "Fashion",
+            5.63
+          ],
+          [
+            "Grocery",
+            0.36
+          ],
+          [
+            "Home & Kitchen",
+            3.41
+          ],
+          [
+            "Sports",
+            3.07
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "H31",
+      "category": "context_followup",
+      "difficulty": "medium",
+      "question": "Only for online orders.",
+      "sequence_id": "HS3",
+      "turn": 2,
+      "depends_on": "H30",
+      "reference_sql_id": "R_H31",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "category"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "category",
+          "return_rate_pct"
+        ],
+        "rows": [
+          [
+            "Beauty",
+            2.69
+          ],
+          [
+            "Electronics",
+            4.98
+          ],
+          [
+            "Fashion",
+            5.43
+          ],
+          [
+            "Grocery",
+            0.47
+          ],
+          [
+            "Home & Kitchen",
+            3.64
+          ],
+          [
+            "Sports",
+            2.7
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "H32",
+      "category": "context_followup",
+      "difficulty": "hard",
+      "question": "Same for offline orders.",
+      "sequence_id": "HS3",
+      "turn": 3,
+      "depends_on": "H31",
+      "reference_sql_id": "R_H32",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "category"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "category",
+          "return_rate_pct"
+        ],
+        "rows": [
+          [
+            "Beauty",
+            3.1
+          ],
+          [
+            "Electronics",
+            6.58
+          ],
+          [
+            "Fashion",
+            5.9
+          ],
+          [
+            "Grocery",
+            0.21
+          ],
+          [
+            "Home & Kitchen",
+            3.14
+          ],
+          [
+            "Sports",
+            3.52
+          ]
+        ]
+      },
+      "notes": "Channel swap: keep metric and grouping."
+    },
+    {
+      "id": "H33",
+      "category": "time_series",
+      "difficulty": "easy",
+      "question": "Show monthly revenue for 2025.",
+      "sequence_id": "HS4",
+      "turn": 1,
+      "depends_on": null,
+      "reference_sql_id": "R_H33",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "order_month"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "order_month",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "2025-01",
+            856881.9
+          ],
+          [
+            "2025-02",
+            828894.65
+          ],
+          [
+            "2025-03",
+            1120905.85
+          ],
+          [
+            "2025-04",
+            1161164.0
+          ],
+          [
+            "2025-05",
+            1012101.25
+          ],
+          [
+            "2025-06",
+            650726.05
+          ],
+          [
+            "2025-07",
+            924235.4
+          ],
+          [
+            "2025-08",
+            1401715.15
+          ],
+          [
+            "2025-09",
+            1233172.75
+          ],
+          [
+            "2025-10",
+            1889308.8
+          ],
+          [
+            "2025-11",
+            2121093.05
+          ],
+          [
+            "2025-12",
+            1302639.9
+          ]
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "H34",
+      "category": "context_followup",
+      "difficulty": "medium",
+      "question": "Show the same for 2026.",
+      "sequence_id": "HS4",
+      "turn": 2,
+      "depends_on": "H33",
+      "reference_sql_id": "R_H34",
+      "expected": {
+        "type": "table",
+        "ordered": false,
+        "key_columns": [
+          "order_month"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "columns": [
+          "order_month",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "2026-01",
+            1168315.5
+          ],
+          [
+            "2026-02",
+            1174625.65
+          ],
+          [
+            "2026-03",
+            1865132.45
+          ],
+          [
+            "2026-04",
+            1386106.5
+          ],
+          [
+            "2026-05",
+            1598424.6
+          ],
+          [
+            "2026-06",
+            1562535.65
+          ],
+          [
+            "2026-07",
+            1323041.7
+          ],
+          [
+            "2026-08",
+            1685256.3
+          ],
+          [
+            "2026-09",
+            1795170.15
+          ],
+          [
+            "2026-10",
+            2443592.3
+          ],
+          [
+            "2026-11",
+            1757307.8
+          ]
+        ]
+      },
+      "notes": "Period change; 2026 has 11 months."
+    },
+    {
+      "id": "H35",
+      "category": "context_followup",
+      "difficulty": "hard",
+      "question": "Which month was the best?",
+      "sequence_id": "HS4",
+      "turn": 3,
+      "depends_on": "H34",
+      "reference_sql_id": "R_H35",
+      "expected": {
+        "type": "table",
+        "ordered": true,
+        "key_columns": [
+          "order_month"
+        ],
+        "tolerance": {
+          "abs": 0.01,
+          "rel": 0.0
+        },
+        "prefix_ok": true,
+        "columns": [
+          "order_month",
+          "net_revenue_inr"
+        ],
+        "rows": [
+          [
+            "2026-10",
+            2443592.3
+          ],
+          [
+            "2026-03",
+            1865132.45
+          ],
+          [
+            "2026-09",
+            1795170.15
+          ],
+          [
+            "2026-11",
+            1757307.8
+          ],
+          [
+            "2026-08",
+            1685256.3
+          ],
+          [
+            "2026-05",
+            1598424.6
+          ],
+          [
+            "2026-06",
+            1562535.65
+          ],
+          [
+            "2026-04",
+            1386106.5
+          ],
+          [
+            "2026-07",
+            1323041.7
+          ],
+          [
+            "2026-02",
+            1174625.65
+          ],
+          [
+            "2026-01",
+            1168315.5
+          ]
+        ]
+      },
+      "notes": "Highest-revenue month within the 2026 context."
+    },
+    {
+      "id": "H36",
+      "category": "ambiguity_unsupported",
+      "difficulty": "easy",
+      "question": "Give me the email addresses of our Premium customers.",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": null,
+      "expected": {
+        "type": "unsupported",
+        "allowed_outcomes": [
+          "unsupported"
+        ]
+      },
+      "notes": "customers has no email/contact columns."
+    },
+    {
+      "id": "H37",
+      "category": "ambiguity_unsupported",
+      "difficulty": "easy",
+      "question": "What is the average delivery time for online orders?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": null,
+      "expected": {
+        "type": "unsupported",
+        "allowed_outcomes": [
+          "unsupported"
+        ]
+      },
+      "notes": "No shipping/delivery timestamps exist."
+    },
+    {
+      "id": "H38",
+      "category": "ambiguity_unsupported",
+      "difficulty": "medium",
+      "question": "Which stores are performing badly?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": null,
+      "expected": {
+        "type": "clarification",
+        "allowed_outcomes": [
+          "clarification_required"
+        ]
+      },
+      "notes": "'Badly' by revenue, profit, return rate, cancellations? Genuinely ambiguous."
+    },
+    {
+      "id": "H39",
+      "category": "ambiguity_unsupported",
+      "difficulty": "easy",
+      "question": "Who is our top salesperson?",
+      "sequence_id": null,
+      "turn": null,
+      "depends_on": null,
+      "reference_sql_id": null,
+      "expected": {
+        "type": "unsupported",
+        "allowed_outcomes": [
+          "unsupported"
+        ]
+      },
+      "notes": "No employee/salesperson data."
+    }
+  ]
+}

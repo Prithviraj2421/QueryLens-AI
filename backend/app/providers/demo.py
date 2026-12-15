@@ -21,6 +21,11 @@ What it CAN do (each covered by tests that run the SQL and compare with independ
   * "the N largest/smallest orders (online, in 2026) by order value" lists orders from v_orders; "most expensive / cheapest
     products" ranks the catalogue by list price (products.unit_price_paise).
   * repeat customer rate as a single metric ("what percentage of purchasing customers are repeat customers").
+  * refunds (sum of refund_inr), discount rate (discounts / gross sales x 100), return records (rows of the returns table),
+    "revenue after removing returns" (net sales, refunds, net revenue side by side), customers by signup date ("created in 2025").
+  * ordering words ("highest first", "from highest to lowest") sort the whole list; only top/bottom/N limits rows.
+  * follow-ups (precedence question > context, see app/context/manager.py): filter-only, metric, period, grouping changes,
+    comparison, "that region" / "the best|lowest region" (from the last complete ranking), "drop the filter", kept top-N size.
 
 What it is NOT
   It is not a language model. It understands a bounded vocabulary: the metrics of the business
@@ -35,6 +40,10 @@ What it is NOT
       and prompt-injection attempts;
     - status "clarify" for vague superlatives with no metric ("the best products", "top performers"), change questions
       without two periods, head-counts of repeat customers, "most expensive orders".
+  It also refuses (clarify / unsupported) instead of guessing when: a period lies outside the data window of the source
+  (orders 2025-01..2026-11, signups from 2023), a comparison needs such a period, a qualifier word of the question was consumed
+  by no metric / dimension / filter / period rule (_guard_unconsumed; a conservative stop-list, so unusual phrasings of ordinary
+  questions can be refused), customer contact fields, 'deleted' orders, revenue restricted by customer signup date, profit vs revenue mix-ups.
   Known gaps: no HAVING-style thresholds, no per-entity averages, no ranking of orders by category/product (v_orders has none),
   list price is today's catalogue price (no history), customer names are not unique keys (ties sort by name then id).
   Follow-ups work from the structured context only (no chat history).
@@ -124,6 +133,7 @@ _STORE_WORDS = {"store", "outlet", "flagship", "mall", "shop"}
 class Vocab:
     values: dict[str, list[str]]              # field -> display values
     store_cities: dict[str, str]              # city -> store_name
+    windows: dict[str, tuple[date, date]] = field(default_factory=dict)   # source name -> (first, last) date present
 
     def canonical(self, field_name: str, value: str) -> Optional[str]:
         for v in self.values.get(field_name, []):
@@ -140,6 +150,8 @@ def load_vocab(db_path: Optional[Path]) -> Vocab:
         "customer_state": list(_FALLBACK["customer_state"]), "product_name": [], "store_name": [],
     }
     cities: dict[str, str] = {}
+    windows: dict[str, tuple[date, date]] = {n: (DATA_START, DATA_END) for n in ("lines", "orders", "orders_all", "payments", "returns")}
+    windows["customers"] = (date(2023, 1, 1), date(2026, 10, 31))
     if db_path is not None and Path(db_path).exists():
         con = sqlite3.connect(f"file:{Path(db_path).as_posix()}?mode=ro", uri=True)
         try:
@@ -152,9 +164,18 @@ def load_vocab(db_path: Optional[Path]) -> Vocab:
             stores = con.execute("SELECT store_name, city FROM stores ORDER BY store_id").fetchall()
             values["store_name"] = [s[0] for s in stores]
             cities = {s[1]: s[0] for s in stores}
+            for name, sql in (("lines", "SELECT MIN(order_date), MAX(order_date) FROM orders WHERE order_status = 'completed'"),
+                              ("orders", "SELECT MIN(order_date), MAX(order_date) FROM orders WHERE order_status = 'completed'"),
+                              ("orders_all", "SELECT MIN(order_date), MAX(order_date) FROM orders"),
+                              ("payments", "SELECT MIN(payment_date), MAX(payment_date) FROM payments"),
+                              ("returns", "SELECT MIN(return_date), MAX(return_date) FROM returns"),
+                              ("customers", "SELECT MIN(signup_date), MAX(signup_date) FROM customers")):
+                lo, hi = con.execute(sql).fetchone()
+                if lo and hi:      # the real extent of the data: periods outside it are refused, not answered with zeros / NULL
+                    windows[name] = (date.fromisoformat(str(lo)[:10]), date.fromisoformat(str(hi)[:10]))
         finally:
             con.close()
-    return Vocab(values, cities)
+    return Vocab(values, cities, windows)
 
 
 # =============================================================================== SQL building blocks
@@ -210,6 +231,17 @@ def _metrics() -> dict[str, MetricDef]:
                   "net sales (gross sales minus discounts, before refunds)", frozenset({"lines"}), ("sales", "net sales")),
         MetricDef("discounts", "Discounts", "discount_inr", "INR", "lines", {"lines": _sum2("discount_inr")},
                   "total discount value", frozenset({"lines"}), ("discount", "discounts")),
+        MetricDef("refunds", "Refunds", "refund_inr", "INR", "lines", {"lines": _sum2("refund_inr")},
+                  "refunds (value of approved returns, attributed to the original order date)", frozenset({"lines"}),
+                  ("refund", "refunds", "refund amount", "refunded amount", "refund value", "amount refunded", "money refunded",
+                   "value of returns", "value of refunds", "returns amount", "return amount")),
+        MetricDef("discount_rate", "Discount rate", "discount_rate_pct", "percent", "lines",
+                  {"lines": lambda c: f"ROUND(100.0 * SUM({_case('discount_inr', c)}) / NULLIF(SUM({_case('gross_sales_inr', c)}), 0), 2)"},
+                  "discounts as a percentage of gross sales", frozenset(),
+                  ("discount rate", "discount percentage", "discount percent", "discount pct", "rate of discount", "discount ratio")),
+        MetricDef("return_records", "Return records", "return_records", "count", "returns", {"returns": lambda c: _cnt(c)},
+                  "rows in the returns table (every return request, approved or rejected)", frozenset({"returns"}),
+                  ("return records", "returns records", "return rows", "return entries", "return requests")),
         MetricDef("gross_profit", "Gross profit", "gross_profit_inr", "INR", "lines", {"lines": _sum2("gross_profit_inr")},
                   "gross profit (net revenue minus cost of goods kept)", frozenset({"lines"}), ("profit", "gross profit")),
         MetricDef("gross_margin_pct", "Gross margin %", "gross_margin_pct", "percent", "lines",
@@ -326,6 +358,9 @@ def _sources() -> dict[str, Source]:
         "store_name": ("s.store_name", "store_name"), "channel": ("o.channel", "channel"),
         **{k: (f(pd_), k) for k, f in _DATE_PARTS.items()},
     }
+    rd = "r.return_date"
+    returns = {k: (f(rd), {"order_month": "return_month", "order_quarter": "return_quarter", "order_year": "return_year"}[k])
+               for k, f in _DATE_PARTS.items()}
     cd = "c.signup_date"
     customers = {
         "customer_segment": ("c.segment", "customer_segment"), "customer_state": ("c.state", "customer_state"),
@@ -341,6 +376,7 @@ def _sources() -> dict[str, Source]:
         "payments": Source("payments", "payments p JOIN orders o ON o.order_id = p.order_id "
                            "JOIN stores s ON s.store_id = o.store_id", payments, pd_, "payments"),
         "customers": Source("customers", "customers c", customers, cd, "customers"),
+        "returns": Source("returns", "returns r", returns, rd, "returns"),
     }
 
 
@@ -369,9 +405,10 @@ _TIME_DIM_PHRASES: dict[str, tuple[str, ...]] = {
     "order_year": ("by year", "per year", "each year", "every year", "yearly", "annual", "annually", "year wise"),
 }
 _UNSUPPORTED_PHRASES: dict[str, str] = {
-    "deleted": "deleted records (the data has cancelled orders, not deleted ones)", "erased": "erased revenue",
-    "created": "creation dates (customers have a signup date; ask about signups explicitly)", "records": "raw record counts",
-    "discount rate": "discount rate (ask for the discount amount)",
+    "telephone": "customer phone numbers", "phone no": "customer phone numbers", "contact details": "customer contact details",
+    "contact info": "customer contact details", "contact information": "customer contact details",
+    "postal code": "postal codes", "pin code": "postal codes", "zip code": "postal codes", "pincode": "postal codes",
+    "mobile no": "customer phone numbers", "street": "street addresses", "addresses": "addresses",
     "supplier": "suppliers", "vendor": "vendors", "brand": "brands", "gender": "customer gender", "age": "customer age",
     "salesperson": "salespeople", "sales rep": "salespeople", "representative": "salespeople", "manager": "managers", "employee": "employees", "staff": "staff", "warehouse": "warehouses",
     "inventory": "inventory", "stock": "stock levels", "country": "countries", "city": "city-level breakdowns",
@@ -396,6 +433,10 @@ _UNSUPPORTED_PHRASES: dict[str, str] = {
     "shipping": "shipping data", "tax": "tax", "gst": "tax", "commission": "commissions", "bonus": "bonuses",
     "traffic": "web traffic", "conversion": "conversion rates", "footfall": "footfall", "markup": "markups",
     "cogs": "cost of goods sold figures", "cost of goods": "cost of goods sold figures", "cost": "cost figures",
+}
+# words whose meaning is ambiguous rather than missing: ask instead of guessing (phrase -> question put to the user)
+_CLARIFY_PHRASES: dict[str, str] = {
+    "deleted": "Orders in this data are completed, cancelled or pending; none are 'deleted'. Did you mean cancelled orders?",
 }
 _SHARE_PHRASES = ("share", "proportion", "contribution", "percentage of", "percent of", "of total", "out of total", "split", "mix")
 _COMPARE_CUES = {"compare", "compared", "comparison", "versus", "vs", "against", "than", "relative"}
@@ -433,6 +474,41 @@ _MONTHS = {"january": 1, "jan": 1, "february": 2, "feb": 2, "march": 3, "mar": 3
 _ORDINAL_Q = {"first": 1, "second": 2, "third": 3, "fourth": 4}
 _PREPOSITIONS = {"in", "for", "of", "within", "from", "at", "among", "inside", "with", "about", "to", "on"}
 _NEGATORS = {"excluding", "exclude", "except", "without", "not", "other", "excl", "ex", "non"}
+_STATUS_WORDS = {"cancelled", "canceled", "cancellation", "cancellations", "pending", "failed", "failure", "failures"}
+_RETURN_NOUNS = {"return", "returns", "returned", "refund", "refunds", "refunded"}
+_RECORD_WORDS = {"record", "records", "row", "rows", "entry", "entries"}
+_LOSS_WORDS = {"erased", "lost", "wiped", "reversed", "aside", "forfeited", "deducted", "clawed"}
+_REMOVAL_WORDS = {"removing", "removed", "excluding", "without", "minus", "after", "before", "deducting", "ignoring",
+                  "adjusting", "adjusted", "net"}
+_REF_FILLERS = {"performing", "performer", "selling", "ranked", "ranking", "earning", "scoring"}
+_REF_DEMONSTRATIVES = {"that", "those", "this", "these"}
+_SIGNUP_WORDS = {"created", "newly", "new"}
+# Words that carry no analytical meaning of their own. Any OTHER word of a question that no metric / dimension / filter /
+# period / ranking / change / comparison rule consumed is a qualifier the planner does not understand: it must ask or
+# refuse instead of silently dropping it (_guard_unconsumed).
+_HARMLESS = set("""
+a an the of in on at to for from by with about as is are was were be been being am do does did done has have had having can could
+would should will shall may might must it its this that those these them they their there here which what who whom whose when
+where how why and or but if then than so not no nor also only just both either each every any all some other another such very
+more most less least much many few per via into onto over under between among during after before since until till up down out off
+again once now i me my we us our you your please kindly tell show give list display get find see need want like provide let know
+name identify compare comparison versus vs against etc ok okay yes total overall whole entire full complete number count amount
+value values figure figures sum whats hows thats theres lets year years month months quarter quarters period periods time date
+dates data dataset database table tables report summary overview analysis customer customers order orders product products item
+items store stores sale sales purchase purchases region regions category categories channel channels segment segments state states
+make made makes generate generated come came comes coming bring brought contribute contributed contributing produce produced
+drive driven earn earned sold sell selling sells buy bought buying purchased purchasing placed place active registered register
+ranked ranking rank sorted sort sorting order ordering ordered descending ascending desc asc first last previous prior next
+current past recent filter filters filtering group grouped grouping break broken breakdown split calculate compute computed
+look looking one ones thing things way wise basis level across within amongst along throughout upto onwards onward
+including include includes included using use used based top bottom best worst highest lowest largest smallest biggest
+numbers stats statistics metric metrics kpi kpis insight insights doing business dashboard tell between
+completed complete collect collected money something anything everything nothing read around approximately roughly far yet still
+even already thus inr rupee rupees rs indian india currently so through thru placed perform performs
+""".split())
+_NEGATED_WRITE_VERBS = {"update", "delete", "modify", "change", "write", "insert", "drop", "alter", "remove", "edit"}
+_ALWAYS_CONSUMED = _ASC | _DESC | _VAGUE_WORDS | _GROWTH_WORDS | _COMPARE_CUES | _FOLLOW_STRONG | _NEGATORS | _PREPOSITIONS \
+    | _PURCHASE_SIGNALS | _REGISTER_SIGNALS | _RATIO_WORDS | _SPEND_WORDS | _COUNT_NOUNS | _BY_OK | set(_NUMBER_WORDS) | set(_MONTHS)
 _DATA_INTENT = {"show", "give", "numbers", "number", "data", "report", "stats", "statistics", "figures", "results",
                 "insights", "insight", "analysis", "analyse", "analyze", "performance", "metrics", "kpi", "kpis",
                 "summary", "overview", "doing", "business", "dashboard", "tell"}
@@ -584,7 +660,12 @@ class Slots:
     clear_filters: bool = False
     also: bool = False
     followup_words: set[str] = field(default_factory=set)
-    refs: list[tuple[str, bool]] = field(default_factory=list)   # (dimension, plural) referenced from context
+    refs: list[tuple[str, bool, Optional[str]]] = field(default_factory=list)   # (dimension, plural, asc|desc|None) referenced from context
+    consumed_words: set[str] = field(default_factory=set)      # words consumed by a rule that works on words, not on matches
+    used: list[bool] = field(default_factory=list)             # token consumed by a phrase match / reference / demoted noun
+    time_taken: list[bool] = field(default_factory=list)       # token consumed by the period parser
+    demoted_nouns: bool = False                                # "online orders": a noun of a filter, not a metric
+    signup: bool = False                                       # question talks about customers by signup ("created", "new")
     assumptions: list[str] = field(default_factory=list)
     howmany: bool = False
     customer_word: bool = False
@@ -670,7 +751,8 @@ class DemoRulesPlanner:
             comparison=raw.get("comparison"), entities=raw.get("entities") or [],
             last_question=raw.get("last_resolved_question"), last_resolved_question=raw.get("last_resolved_question"),
             last_sql=raw.get("last_sql"), last_top_entity=raw.get("last_top_entity"),
-            turn_count=int(raw.get("turn_count") or 1))
+            turn_count=int(raw.get("turn_count") or 1),
+            dimension_rankings={str(k): [str(x) for x in v] for k, v in (raw.get("dimension_rankings") or {}).items()})
 
     # ------------------------------------------------------------------ phrase table
     def _build_table(self) -> list[tuple[tuple[str, ...], str, str, str, Optional[tuple[str, str]]]]:
@@ -755,7 +837,9 @@ class DemoRulesPlanner:
             add(alias, "value", fld, v)
         for adj, v in (("northern", "North"), ("southern", "South"), ("eastern", "East"), ("western", "West")):
             add(adj, "value", "region", v)
-        t.sort(key=lambda e: -len(e[0]))
+        for p, msg in _CLARIFY_PHRASES.items():
+            add(p, "clarify", msg)
+        t.sort(key=lambda e: (-len(e[0]), e[1] not in ("unsupported", "clarify")))   # same length: refusing beats answering
         return t
 
     def _scan(self, toks: list[str]) -> list[Match]:
@@ -817,7 +901,9 @@ class DemoRulesPlanner:
         try:
             slots = self._parse(q, ctx)
             res = self._resolve(q, slots, ctx)
-            return self._assemble(q, res)
+            plan = self._assemble(q, res)
+            self._guard_unconsumed(q, slots, res)
+            return plan
         except _Stop as s:
             return self._stop_plan(q, s.status, s.message)
 
@@ -830,22 +916,35 @@ class DemoRulesPlanner:
             for j in range(m.start, m.end):
                 used[j] = True
         s = Slots()
+        s.used = used
         s.followup_words = {t for t in raw if t in _FOLLOW_STRONG} | ({"what about"} if "what about" in " ".join(raw) else set())
         s.compare_cue = bool(_COMPARE_CUES & set(raw))
-        s.growth = bool(_GROWTH_WORDS & set(raw))
+        s.growth = bool(_GROWTH_WORDS & {raw[i] for i in range(len(raw)) if not used[i]})
         store_word = bool(_STORE_WORDS & set(raw))
         pos_values: dict[str, list[str]] = {}
         neg_values: dict[str, list[str]] = {}
         unsupported: list[str] = []
+        demoted = self._noun_modifiers(q, raw, toks, matches, ctx)
+        s.demoted_nouns = bool(demoted)
+        for j in demoted:
+            used[j] = True
         for m in matches:
+            if m.start in demoted:
+                continue          # "online orders" / "electronics products": the noun of a filter, not a metric / grouping
+            if m.kind == "clarify":
+                raise _Stop("clarify", m.key)
             if m.kind == "metric":
                 if m.key not in s.metrics:
                     s.metrics.append(m.key)
                 if m.extra in ("asc", "desc") and s.direction is None:
                     s.direction, s.superlative = m.extra, True
             elif m.kind == "dim":
-                if self._is_reference(raw, m, ctx):
-                    s.refs.append((m.key, raw[m.end - 1] != toks[m.end - 1]))
+                ref = self._reference_info(raw, m, ctx)
+                if ref is not None:
+                    direction, first = ref
+                    for j in range(first, m.start):
+                        used[j] = True          # "the lowest" / "best performing" belong to the reference, not to a new ranking
+                    s.refs.append((m.key, raw[m.end - 1] != toks[m.end - 1], direction))
                 else:
                     if m.key not in s.dims:
                         s.dims.append(m.key)
@@ -898,9 +997,12 @@ class DemoRulesPlanner:
                 s.metrics.remove("unique_customers")     # "what percentage of purchasing customers are repeat customers"
             s.share = False
         self._guard_thresholds(raw)
+        self._apply_word_rules(raw, s)
+        self._apply_count_rules(raw, s)
         self._parse_rank(raw, toks, used, s)
         self._parse_change_price(raw, toks, matches, s)
         self._parse_times(raw, toks, used, s)
+        s.used = used
         self._guard_by(raw, toks, used, s)
         s.customer_word = any(t == "customer" and not used[i] for i, t in enumerate(toks)) or ("who" in words and s.superlative)
         s.by_customer = any((raw[i] == "by" and toks[i + 1] == "customer" and not used[i + 1])
@@ -919,6 +1021,67 @@ class DemoRulesPlanner:
         return s
 
     @staticmethod
+    def _apply_word_rules(raw: list[str], s: Slots) -> None:
+        """Rules over whole words that map a phrase to the RIGHT measure (or refuse it) instead of a neighbouring one."""
+        words = set(raw)
+        has_return = bool(words & _RETURN_NOUNS)
+        # 'how many records are in the returns table' -> rows of that table; never returned units
+        if words & _RECORD_WORDS:
+            if any(w.startswith("return") for w in words):
+                s.metrics = ["return_records"]
+            elif words & {"order", "orders"}:
+                s.metrics = ["total_orders"]
+            elif words & {"customer", "customers"}:
+                s.metrics = ["registered_customers"]
+            else:
+                raise _Stop("unsupported", "I can count rows of the returns, orders and customers tables, but not records of "
+                            "anything else. Ask for a business measure instead, for example orders, customers or revenue.")
+            s.consumed_words |= _RECORD_WORDS | {"return", "returns", "order", "orders", "customer", "customers", "table"}
+            return
+        # 'revenue erased / lost / set aside due to returns' -> the refunded value, never total revenue
+        if has_return and words & _LOSS_WORDS and not words & {"units", "unit", "rate", "percentage", "percent"}:
+            s.metrics = ["refunds"]
+            s.consumed_words |= _LOSS_WORDS | _RETURN_NOUNS | {"revenue", "sales", "money", "set", "due", "caused", "because"}
+            s.assumptions.append("'Revenue lost to returns' is read as the value of approved refunds.")
+            return
+        # 'revenue after removing returns' / 'excluding returns': show before, refunded and after side by side
+        if has_return and words & _REMOVAL_WORDS and words & {"revenue", "sales"} and not words & {"units", "unit", "rate", "percentage", "percent"}:
+            s.metrics = ["net_sales", "refunds", "net_revenue"]
+            s.consumed_words |= _REMOVAL_WORDS | _RETURN_NOUNS | {"revenue", "sales"}
+            s.assumptions.append("Revenue before returns (net sales), the refunded value, and revenue after returns (net revenue) are shown side by side.")
+            return
+        # customers by signup: 'customers created in 2025' / 'new customers'
+        cust_at = [i for i, w in enumerate(raw) if w in ("customer", "customers")]
+        sign_at = [i for i, w in enumerate(raw) if w in _SIGNUP_WORDS]
+        if any(abs(i - j) <= 2 for i in cust_at for j in sign_at):
+            s.signup = True
+            if "registered_customers" not in s.metrics:
+                s.metrics.append("registered_customers")
+            s.consumed_words |= _SIGNUP_WORDS
+        elif "created" in words:
+            raise _Stop("unsupported", "Creation dates exist only for customers (their signup date). I can't answer questions about "
+                        "when other things were created; ask about orders by order date, or customer signups.")
+
+    @staticmethod
+    def _apply_count_rules(raw: list[str], s: Slots) -> None:
+        """'how many customers placed an order' counts customers, 'how many items did we sell' counts units - not orders / revenue."""
+        words = set(raw)
+        if s.howmany and s.metrics == ["completed_orders"]:
+            cust = [i for i, w in enumerate(raw) if w in ("customer", "customers")]
+            order = [i for i, w in enumerate(raw) if w in ("order", "orders")]
+            buy = {"placed", "made", "ordered", "bought", "purchased", "ordering", "placing", "making", "buying"}
+            if cust and order and min(cust) < max(order) and any(raw[i] in buy for i in range(min(cust), max(order))):
+                s.metrics = ["unique_customers"]
+                s.assumptions.append("'Customers who placed an order' is the number of distinct purchasing customers, not the number of orders.")
+        if s.howmany and not s.metrics and words & {"sold", "sell", "selling"}:
+            s.metrics = ["units_sold"]
+            s.consumed_words |= {"sold", "sell", "selling", "item", "items", "product", "products", "piece", "pieces", "unit", "units"}
+            if any(raw[i] == "many" and raw[i + 1] in ("item", "items", "product", "products", "unit", "units", "piece", "pieces")
+                   for i in range(len(raw) - 1)) and "product_name" in s.dims:
+                s.dims.remove("product_name")
+            s.assumptions.append("'How many items sold' is read as units sold.")
+
+    @staticmethod
     def _apply_status_modifiers(raw: list[str], s: Slots) -> None:
         """'orders that were cancelled' / 'payments that failed': modifier words change the counted status."""
         words = set(raw)
@@ -935,28 +1098,69 @@ class DemoRulesPlanner:
         if {"returned_units", "units_sold"} <= set(s.metrics) and "sold" not in words:
             s.metrics.remove("units_sold")      # "units that were returned" is not "units sold"
 
-    def _is_reference(self, raw: list[str], m: Match, ctx: ConversationContext) -> bool:
-        """Is this dimension noun a back-reference ('that region', 'the best region' after 'in')?"""
+    def _reference_info(self, raw: list[str], m: Match, ctx: ConversationContext) -> Optional[tuple[Optional[str], int]]:
+        """Is this dimension noun a back-reference? -> (direction asc|desc|None, index of the first token it consumes) or None.
+
+        'that region' (always a reference), 'in the best performing region' / 'for the lowest region' (a superlative
+        after a preposition, when the context knows that dimension as a grouping, a ranking or a filter).
+        """
         if ctx.turn_count == 0:
-            return False
-        prev = raw[max(0, m.start - 3):m.start]
-        if prev and prev[-1] in ("that", "those", "this", "these"):
-            return True          # demonstrative: always a back-reference (resolution may ask for clarification)
-        if m.key not in ctx.dimensions:
-            return False
-        if len(prev) >= 2 and prev[-1] in (_DESC | _ASC) | {"top"} and prev[-2] == "the":
-            before = raw[max(0, m.start - 4):m.start - 2]
-            return bool(before and before[-1] in _PREPOSITIONS)
-        return False
+            return None
+        j = m.start
+        if j > 0 and raw[j - 1] in _REF_DEMONSTRATIVES:
+            return (None, j - 1)                          # demonstrative: resolution may still ask for clarification
+        k = j
+        while k > 0 and raw[k - 1] in _REF_FILLERS:
+            k -= 1
+        if k == 0 or raw[k - 1] not in (_DESC | _ASC):
+            return None
+        sup = k - 1
+        if sup >= 2 and raw[sup - 1] == "the" and raw[sup - 2] in {"in", "for", "of", "within", "from", "among", "inside"}:
+            return ("asc" if raw[sup] in _ASC else "desc"), sup
+        return None
+
+    def _noun_modifiers(self, q: str, raw: list[str], toks: list[str], matches: list[Match], ctx: ConversationContext) -> set[int]:
+        """Start indices of metric / dimension matches that are really the NOUN of a filter ('online orders', 'electronics products').
+
+        Only with a context, no counting phrase ('how many online orders'), no real metric word, and either a follow-up cue or
+        no grouping of its own - otherwise 'orders' is the thing being counted.
+        """
+        value_ends = {m.end for m in matches if m.kind == "value"}
+        cand: set[int] = set()
+        for m in matches:
+            single = m.end - m.start == 1
+            if m.start not in value_ends or not single:
+                continue
+            if m.kind == "metric" and m.key == "completed_orders" and toks[m.start] == "order":
+                cand.add(m.start)
+            elif m.kind == "dim" and m.key == "product_name" and toks[m.start] in ("product", "item") and ctx.turn_count > 0:
+                cand.add(m.start)
+        if not cand:
+            return set()
+        others = [m for m in matches if m.start not in cand and m.kind in ("metric", "dim", "timedim")]
+        if any(m.kind == "metric" for m in others):
+            return cand                               # "revenue ... for offline orders": the metric is named, 'orders' is a noun
+        if ctx.turn_count == 0 or any(m.kind == "flag" and m.key == "howmany" for m in matches) or {"count"} & set(raw):
+            return set()                              # no context to lean on, or 'how many online orders': orders IS the metric
+        followup = bool(set(raw) & _FOLLOW_STRONG) or looks_like_followup(q)
+        if not followup and others:
+            return set()                              # has its own grouping and no follow-up cue: 'online orders by region'
+        return cand
 
     def _parse_rank(self, raw: list[str], toks: list[str], used: list[bool], s: Slots) -> None:
         for i, t in enumerate(toks):
             if used[i] or (t not in _ASC and t not in _DESC):
                 continue
+            nxt = raw[i + 1] if i + 1 < len(raw) else ""
+            if nxt == "first" or (nxt == "to" and i > 0 and raw[i - 1] == "from"):
+                # "list ... by revenue, highest first" / "from highest to lowest": a sort ORDER for the whole list,
+                # not a top-N request, so it must not trigger the default top-N row limit
+                if s.direction is None:
+                    s.direction = "asc" if t in _ASC else "desc"
+                continue
             if s.direction is None:
                 s.direction = "asc" if t in _ASC else "desc"
             s.superlative = True
-            nxt = raw[i + 1] if i + 1 < len(raw) else ""
             n: Optional[int] = int(nxt) if nxt.isdigit() and len(nxt) <= 4 else _NUMBER_WORDS.get(nxt)
             if n is not None and s.top_n is None and not (2000 <= n <= 2100):
                 s.top_n = n
@@ -978,7 +1182,7 @@ class DemoRulesPlanner:
             s.assumptions.append(f"Result size capped at {MAX_LIMIT} rows.")
 
     def _parse_change_price(self, raw: list[str], toks: list[str], matches: list[Match], s: Slots) -> None:
-        words = set(raw)
+        words = {raw[i] for i in range(len(raw)) if not s.used[i]}
         # ---- period-over-period change words
         dec, up, neu = bool(words & _DECLINE_WORDS), bool(words & _UP_WORDS), bool(words & _NEUTRAL_CHANGE_WORDS)
         if dec and not up:
@@ -1012,8 +1216,9 @@ class DemoRulesPlanner:
         """'customers with more than 2 orders', 'products over 1000': value thresholds (HAVING) are not supported."""
         for i, t in enumerate(raw):
             nxt, nxt2 = (raw[i + 1] if i + 1 < len(raw) else ""), (raw[i + 2] if i + 2 < len(raw) else "")
-            hit = (t in ("more", "less", "fewer", "greater", "lower", "higher") and nxt == "than" and nxt2.isdigit()) \
-                or (t == "at" and nxt in ("least", "most") and nxt2.isdigit()) \
+            numlike = nxt2.isdigit() or nxt2 in ("once", "twice", "thrice", "one", "two", "three", "four", "five", "ten")
+            hit = (t in ("more", "less", "fewer", "greater", "lower", "higher") and nxt == "than" and numlike) \
+                or (t == "at" and nxt in ("least", "most") and numlike) \
                 or (t in ("over", "above", "under", "below", "exceeding", "exceeds") and nxt.isdigit() and not re.fullmatch(r"20\d\d", nxt)) \
                 or (t in ("least", "most") and nxt.isdigit() and i > 0 and raw[i - 1] == "at")
             if hit:
@@ -1039,6 +1244,7 @@ class DemoRulesPlanner:
         n = len(raw)
         specs: list[tuple[int, TimeSpec]] = []
         taken = list(used)
+        s.time_taken = taken
 
         def take(i: int, j: int) -> None:
             for k in range(i, j):
@@ -1205,9 +1411,9 @@ class DemoRulesPlanner:
                 item = self._filter_from_spec(f, assumptions)
                 if item:
                     filters[item.field] = item
-        for fld, plural in s.refs:
-            val = self._resolve_reference(fld, plural, ctx)
-            filters[fld] = val
+        for fld, plural, direction in s.refs:
+            val = self._resolve_reference(fld, plural, direction, ctx)
+            filters[fld] = val          # question > context: replaces (never stacks on) an older filter on the same field
         for f in s.filters:
             old = filters.get(f.field)
             if old and s.also and not f.negated and not old.negated:
@@ -1281,11 +1487,33 @@ class DemoRulesPlanner:
                 assumptions.append("Change = later period minus earlier period, per " + DIM_LABEL[non_time[0]] +
                                    (" (ordered by absolute change)." if change_order == "abs" else
                                     ("; the most negative changes come first." if direction == "asc" else "; the largest increases come first.")))
-        singular = ranked and s.top_n is None and bool(dims) and not (set(dims) & s.plural_dims)
+        top_n = s.top_n
+        if (use is not None and not ranked and top_n is None and dims and not comparison and not s.share and not s.mom
+                and not s.change_dir and dims == [d for d in use.dimensions if d in DIM_LABEL]):
+            kept = self._previous_limit(use.last_sql)
+            if kept:       # "top 3 products for that region" + "and for the lowest region?": the size of the ranking is kept
+                top_n, kept_dir = kept
+                ranked, direction = True, (s.direction or kept_dir)
+                assumptions.append(f"Kept the earlier ranking size: {'bottom' if direction == 'asc' else 'top'} {top_n}.")
+        singular = ranked and top_n is None and bool(dims) and not (set(dims) & s.plural_dims)
         r = Resolved(metrics=metrics, dims=dims, filters=list(filters.values()), periods=periods, comparison=comparison,
-                     top_n=s.top_n, direction=direction, ranked=ranked, singular=singular, share=s.share, mom=s.mom,
+                     top_n=top_n, direction=direction, ranked=ranked, singular=singular, share=s.share, mom=s.mom,
                      assumptions=assumptions, is_new_topic=is_new, change_order=change_order)
         return r
+
+    @staticmethod
+    def _previous_limit(last_sql: Optional[str]) -> Optional[tuple[int, str]]:
+        """(N, 'asc'|'desc') of the previous answer's trailing ``ORDER BY ... LIMIT N`` (its top / bottom N), if it had one."""
+        if not last_sql:
+            return None
+        m = re.search(r"ORDER BY\s+(.*?)\s+LIMIT\s+(\d+)\s*$", last_sql.strip(), re.IGNORECASE | re.DOTALL)
+        if not m or "customer_id" in m.group(1) and "t." not in m.group(1):
+            return None
+        n = int(m.group(2))
+        if not 1 <= n <= MAX_LIMIT:
+            return None
+        d = re.search(r"\b(ASC|DESC)\b", m.group(1), re.IGNORECASE)
+        return n, ("asc" if d and d.group(1).upper() == "ASC" else "desc")
 
     def _resolve_price(self, s: Slots, explicit_dims: list[str], filters: dict[str, FilterItem], is_new: bool,
                        assumptions: list[str]) -> Resolved:
@@ -1347,16 +1575,33 @@ class DemoRulesPlanner:
             return None
         return FilterItem(f.field, ", ".join(c for c in canon if c), f.op in ("!=", "not in"))
 
-    def _resolve_reference(self, fld: str, plural: bool, ctx: ConversationContext) -> FilterItem:
-        if plural and ctx.entities and fld == (ctx.dimensions[0] if ctx.dimensions else fld):
-            vals = [self.vocab.canonical(fld, e) for e in ctx.entities]
-            if all(vals):
-                return FilterItem(fld, ", ".join(v for v in vals if v), False)
-        if ctx.last_top_entity:
+    def _resolve_reference(self, fld: str, plural: bool, direction: Optional[str], ctx: ConversationContext) -> FilterItem:
+        label = DIM_LABEL.get(fld, fld)
+        ranking = [v for v in (self.vocab.canonical(fld, e) for e in ctx.dimension_rankings.get(fld, [])) if v]
+        if direction == "asc" and ranking:                 # "the lowest region": last of the most recent complete ranking
+            return FilterItem(fld, ranking[-1], False)
+        if direction == "desc" and ranking:                # "the best region": first of that ranking
+            return FilterItem(fld, ranking[0], False)
+        if direction is None:
+            if plural and ctx.entities and fld == (ctx.dimensions[0] if ctx.dimensions else fld):
+                vals = [self.vocab.canonical(fld, e) for e in ctx.entities]
+                if all(vals):
+                    return FilterItem(fld, ", ".join(v for v in vals if v), False)
+            current = [f for f in ctx.filters if f.field == fld and "," not in f.value and f.op in ("=", "in")]
+            if len(current) == 1 and self.vocab.canonical(fld, current[0].value):      # "that region" = the region being filtered
+                return FilterItem(fld, self.vocab.canonical(fld, current[0].value) or current[0].value, False)
+            if ctx.last_top_entity:
+                v = self.vocab.canonical(fld, ctx.last_top_entity)
+                if v:
+                    return FilterItem(fld, v, False)
+            if ranking:
+                return FilterItem(fld, ranking[0], False)
+        elif ctx.last_top_entity and direction == "desc":
             v = self.vocab.canonical(fld, ctx.last_top_entity)
             if v:
                 return FilterItem(fld, v, False)
-        raise _Stop("clarify", f"Which {DIM_LABEL.get(fld, fld)} do you mean? Please name it (for example 'only the North region').")
+        raise _Stop("clarify", f"Which {label} do you mean? I don't have a complete ranking of {label} values to pick the "
+                    f"{'lowest' if direction == 'asc' else 'best'} one from; please name it (for example 'only the North region').")
 
     def _default_metric(self, q: str, s: Slots, dims: list[str], filters: dict[str, FilterItem],
                         assumptions: list[str]) -> list[str]:
@@ -1439,6 +1684,10 @@ class DemoRulesPlanner:
         if len(kinds) == 1:
             return kinds.pop()
         names = " and ".join(d.label.lower() for d in defs)
+        if "registered_customers" in r.metrics:
+            raise _Stop("unsupported", "Sales and order figures can't be restricted to customers by signup date (new / newly created "
+                        "customers): the sales views carry no signup date. I can count registered customers by signup period, "
+                        "or show revenue by customer segment - ask them separately.")
         raise _Stop("unsupported", f"I can't combine {names} in one table because they come from different data. "
                     "Please ask for them one at a time.")
 
@@ -1479,6 +1728,13 @@ class DemoRulesPlanner:
                 extra.append("Average order value is computed over orders that contain the selected category/product lines.")
             if mid in ("collected_payments", "successful_payments", "failed_payments"):
                 extra.append("Payment figures count payment attempts by payment date, regardless of later order status.")
+            if mid == "refunds":
+                extra.append("Refunds are approved returns on completed orders, attributed to the original order date (not the return date).")
+            if mid == "return_records":
+                extra.append("Counts every row of the returns table (approved and rejected): return requests, not returned units. "
+                             "A period applies to the return date.")
+            if mid == "discount_rate":
+                extra.append("Discount rate = discounts / gross sales x 100.")
             if mid == "registered_customers" and r.periods:
                 extra.append("For registered customers the time period applies to the signup date.")
             if md.kind == "orders_all":
@@ -1490,9 +1746,7 @@ class DemoRulesPlanner:
             extra.append("2026 is a partial year (January-November), so full-year comparisons against 2025 understate growth.")
         elif DATA_END.year in spans and any(p.kind == "year" for p in r.periods):
             extra.append("2026 is a partial year (January-November).")
-        for p in r.periods:
-            if p.start and p.end_excl and (p.end_excl <= DATA_START or p.start > DATA_END):
-                extra.append(f"The data covers {DATA_START.isoformat()} to {DATA_END.isoformat()}; no orders exist in {p.pretty()}.")
+        self._guard_window(r, src_name)
         if r.share and not all(src_name in METRICS[m].additive for m in r.metrics[:1]):
             extra.append("Share of total is only defined for additive metrics, so it is not shown.")
             r.share = False
@@ -1515,6 +1769,52 @@ class DemoRulesPlanner:
             sql = self._sql_standard(r, src)
         assumptions = list(dict.fromkeys(r.assumptions + extra))
         return self._to_plan(q, r, sql, assumptions)
+
+    def _guard_window(self, r: Resolved, src_name: str) -> None:
+        """A period with no data at all is refused (never a NULL / all-zero 'success')."""
+        lo, hi = self.vocab.windows.get(src_name, (DATA_START, DATA_END))
+        window = f"{lo.isoformat()} to {hi.isoformat()}"
+        what = {"customers": "customer signups", "returns": "return records", "payments": "payments"}.get(src_name, "orders")
+        empty = [p for p in r.periods if p.start and p.end_excl and (p.end_excl <= lo or p.start > hi)]
+        if not empty:
+            return
+        if r.comparison:
+            raise _Stop("unsupported", f"I can't compare these periods: the data only covers {what} from {window}, and "
+                        f"{', '.join(p.pretty() for p in empty)} has none (a comparison would be all zeros).")
+        raise _Stop("unsupported", f"There is no data for {empty[0].pretty()}: the dataset only covers {what} from {window}.")
+
+    def _guard_unconsumed(self, q: str, s: Slots, r: Resolved) -> None:
+        """Refuse to answer when a meaningful word of the question was consumed by nothing (a silently dropped qualifier)."""
+        raw = _raw_tokens(q)
+        used, taken = s.used, s.time_taken
+        consumed = set(s.consumed_words)
+        if set(r.metrics) & {"cancelled_orders", "pending_orders", "failed_payments", "cancellation_rate", "total_orders"}:
+            consumed |= _STATUS_WORDS          # 'orders that were cancelled': the status word selected the metric
+        if r.kind == "price_list":
+            consumed |= _EXPENSIVE_WORDS | _CHEAP_WORDS | _PRICE_NOUNS
+        left: list[str] = []
+        for i, w in enumerate(raw):
+            if (used and used[i]) or (taken and taken[i]) or not re.search(r"[a-z]", w) or w in consumed:
+                continue
+            if w in _HARMLESS or _stem(w) in _HARMLESS or w in _ALWAYS_CONSUMED or len(w) <= 2:
+                continue
+            if re.fullmatch(r"q[1-4]|\d+(st|nd|rd|th)", w):
+                continue
+            if w in _NEGATED_WRITE_VERBS and {"not", "dont", "never", "no"} & set(raw[max(0, i - 3):i]):
+                continue          # "just read it, do not update or delete anything": a harmless reassurance
+            left.append(w)
+        # profit and revenue are never swapped for each other
+        words = set(raw)
+        if words & {"profit", "profits"} and not set(r.metrics) & {"gross_profit", "gross_margin_pct"}:
+            left.append("profit")
+        if "revenue" in words and not set(r.metrics) & {"net_revenue", "refunds", "gross_margin_pct"} and "revenue" not in consumed:
+            left.append("revenue")
+        if left:
+            shown = ", ".join(f"'{w}'" for w in list(dict.fromkeys(left))[:4])
+            raise _Stop("unsupported", f"I can't answer that reliably: I don't know how to apply {shown} to this dataset, and ignoring "
+                        "it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, "
+                        "orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) "
+                        "and a period.")
 
     # -- clause helpers
     def _dim_select(self, dims: list[str], src: Source, comparison: bool) -> tuple[list[str], list[str], list[str]]:

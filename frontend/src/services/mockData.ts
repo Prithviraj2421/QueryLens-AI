@@ -50,7 +50,7 @@ function meta(id: string, extra: Partial<ExecutionMeta> = {}): ExecutionMeta {
 
 const TRACE: TraceStep[] = [
   { stage: "plan", status: "ok", detail: "MOCK rule-based plan", duration_ms: 3.1 },
-  { stage: "validate_sql", status: "ok", detail: "MOCK validation passed", duration_ms: 1.2 },
+  { stage: "sql_validation", status: "ok", detail: "read-only SELECT over: v_sales_lines", duration_ms: 1.2 },
   { stage: "execute", status: "ok", detail: "MOCK execution", duration_ms: 12.4 },
   { stage: "explain", status: "ok", detail: "MOCK explanation", duration_ms: 2.0 },
 ];
@@ -63,8 +63,8 @@ function explanation(answer: string, facts: Explanation["facts"]): Explanation {
     caveats: ["This is mock data for UI development."],
     query_explanation: "MOCK: aggregates completed order lines from the approved sales view.",
     verifications: [
-      { name: "Numbers match result rows", passed: true, detail: "MOCK check passed" },
-      { name: "Chart data equals result rows", passed: true, detail: "MOCK check passed" },
+      { name: "numeric_claims_grounded", passed: true, detail: "MOCK check passed" },
+      { name: "chart_matches_table", passed: true, detail: "MOCK check passed" },
     ],
     narrative_source: "deterministic",
   };
@@ -89,7 +89,7 @@ export function mockAsk(question: string, session: string, n: number): AskRespon
     return base("refused", {
       message: "QueryLens is read-only. It cannot modify data.", refusal_category: "write_operation",
       meta: meta(id, { validation: "blocked", attempts: 1 }),
-      trace: [{ stage: "validate_sql", status: "failed", detail: "MOCK blocked: write_operation", duration_ms: 0.8 }],
+      trace: [{ stage: "sql_validation", status: "failed", detail: "MOCK blocked: write_operation", duration_ms: 0.8 }],
       suggestions: MOCK_SUGGESTIONS.slice(0, 2),
     });
   }
@@ -112,6 +112,7 @@ export function mockAsk(question: string, session: string, n: number): AskRespon
     });
   }
   if (q.includes("timeout") || q.includes("slow")) return base("timeout", { message: "The query exceeded the 3 second time limit and was stopped.", meta: meta(id, { duration_ms: 3000 }), suggestions: ["Show net sales by region"] });
+  if (q.includes("quota")) return base("provider_failure", { message: "The language model provider quota is exhausted (mock). Please retry later." });
   if (q.includes("provider")) return base("provider_failure", { message: "The language model provider is currently unavailable. Please retry." });
   if (q.includes("internal") || q.includes("crash")) return base("internal_error", { message: "Something went wrong on our side. The incident was logged." });
 
@@ -164,11 +165,14 @@ export function mockAsk(question: string, session: string, n: number): AskRespon
     expl = explanation(`MOCK: ${REGIONS[0][0]} leads with ${inr(REGIONS[0][1])} in net sales.`, [
       { label: "Top region", value: REGIONS[0][1], formatted: `${REGIONS[0][0]} - ${inr(REGIONS[0][1])}`, kind: "max" },
       { label: "Total", value: sum(REGIONS.map((r) => r[1])), formatted: inr(sum(REGIONS.map((r) => r[1]))), kind: "total" }]);
-    chips = [chip("metric", "Metric", "Net sales"), chip("dimension", "By", "region")];
+    chips = [chip("metric", "Metric", "Net sales"), chip("dimension", "By", "region"), chip("entity", "Focus", REGIONS[0][0])];
   }
+  const fallback = q.includes("fallback") ? { fallback_note: "The live LLM was unavailable (quota). This answer was produced by the rule-based demo planner, NOT by the LLM." } : {};
+  const truncated = q.includes("truncat");
+  if (truncated) table = { ...table, truncated: true };
   return base("success", {
     sql, table, chart, explanation: expl, context_chips: chips, metrics_used: [METRIC_NET],
-    context: ctx({ metrics: ["net_sales"], last_sql: sql }), meta: meta(id, { row_count: table.row_count }), trace: TRACE,
+    context: ctx({ metrics: ["net_sales"], last_sql: sql }), meta: meta(id, { row_count: table.row_count, truncated, ...fallback }), trace: TRACE,
     suggestions: ["Break this down by category", "Compare with previous year"],
   });
 }

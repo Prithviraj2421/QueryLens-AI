@@ -15,7 +15,7 @@ function Row({ r }: { r: EvalResult }) {
     <li className="border-b border-slate-100 last:border-0">
       <button className="flex w-full items-start gap-2 px-3 py-2.5 text-left hover:bg-slate-50" onClick={() => setOpen(!open)} aria-expanded={open}>
         {open ? <ChevronDown size={16} className="mt-0.5 shrink-0" aria-hidden="true" /> : <ChevronRight size={16} className="mt-0.5 shrink-0" aria-hidden="true" />}
-        {r.passed === undefined ? <span className="mt-0.5 text-xs text-slate-500">?</span> : ok ? <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-700" aria-label="Passed" /> : <XCircle size={16} className="mt-0.5 shrink-0 text-red-700" aria-label="Failed" />}
+        {r.passed === undefined ? <span className="mt-0.5 text-xs text-slate-500">?</span> : ok ? <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-teal-700" aria-label="Passed" /> : <XCircle size={16} className="mt-0.5 shrink-0 text-red-700" aria-label="Failed" />}
         <span className="min-w-0 flex-1 text-sm text-slate-900">{r.question ?? r.id ?? "(unnamed test)"}</span>
         {r.category && <Badge>{humanize(r.category)}</Badge>}
         {r.latency_ms != null && <span className="hidden text-xs tabular-nums text-slate-500 sm:inline">{formatMs(r.latency_ms)}</span>}

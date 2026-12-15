@@ -17,18 +17,24 @@ These are not optional. An interviewer who finds one of these out later will sto
    validator or the planner. My job was to specify, direct, run, review and now understand it. Say this plainly; then
    show that you *can* explain and demo it (that is what this guide is for). Do not claim you wrote modules you did not.
 2. **There is no live-LLM result.** No LLM API key exists in the build environment. The LLM adapter
-   (`providers/openai_compat.py`) has only ever been tested against a mocked HTTP transport (`tests/test_providers.py`);
-   it has never talked to a real model. The saved benchmark is `mode: "demo_rules"`.
+   (`providers/openai_compat.py`) has been tested against a mocked HTTP transport (`tests/test_providers.py`) and, over real
+   HTTP, against a local fake server that speaks the OpenAI wire format (`tests/test_live_path.py`: request shape, prompt
+   contents, hostile SQL blocked, malformed output, 429 fallback). That proves the plumbing only; it has never talked to a
+   real model. The saved benchmark is `mode: "demo_rules"`. If the live LLM hits quota/unavailable/timeout the app can fall
+   back to the demo planner, labelled (`meta.fallback_note`); such answers are not LLM answers.
 3. **Demo mode is not an LLM.** `DemoRulesPlanner` (`providers/demo.py`, ~1,850 lines) is a deterministic, rule-based
    parser. The UI labels it "Demo rules" and the API reports `execution_mode: "demo_rules"`.
 4. **The benchmark score is optimistic.** The demo planner was iterated after the benchmark was first run: the first run
-   scored 27/41; after general planner fixes it scored 35/41. The 16-question holdout of re-worded questions scored 8/16,
-   then 9/16 (56%). So 35/41 (85%) is a tuned number; 9/16 is the better indicator of how brittle rules are.
-   (`latest.json` stores only the final run: 35/41 and holdout 9/16.)
-5. **Not deployed, not in git.** A `Dockerfile` exists and the app runs locally. I have not run a docker build, and no
-   hosted URL exists. Never say "deployed".
+   scored 27/41; after general planner fixes it scored 35/41; after the final sprint's fixes it scores **40/41 (97.6%)**, so
+   that number is tuned. The 16-question paraphrase holdout went 8/16, 9/16 (pre-sprint), then **5/16 (31%)** because a new
+   anti-substitution guard refuses unfamiliar synonyms (9 of 11 failures are safe "unsupported" refusals). A new holdout authored
+   blind to the planner (`holdout_v2`, 39 questions) scores **27/39 (69.2%)**, the fairer figure for the rule planner. None of
+   these is an LLM result. (`latest.json` stores the final run; the pre-sprint run is in `baseline_pre_sprint_demo.json`.)
+5. **Not deployed.** A `Dockerfile` and `render.yaml` exist and the app runs locally. I have not built the Docker image (no Docker
+   here); I ran the production layout (backend + data + results + built frontend, `PORT`, writable `app.db`) from a copied directory
+   instead. No hosted URL exists. The repo was pushed once (commit `972f48c`); the final sprint's work is uncommitted until I commit it. Never say "deployed".
 
-Also true and worth volunteering: the safety layers are tested hard (626 backend tests pass), but *semantic correctness
+Also true and worth volunteering: the safety layers are tested hard (703 backend tests pass), but *semantic correctness
 with a real LLM is unmeasured*.
 
 ---------------------------------------------------------------------------------------------------
@@ -135,7 +141,7 @@ Step by step through the real code:
 | 0 | `frontend/src/components/Composer.tsx` -> `useAppStore.ask()` (store L53) | Trims text, ignores if empty or `busy`; appends a `loading` Turn to the list |
 | 1 | `services/api.ts` `request()` (L43-70) | `fetch("/api/ask", POST, body {question, reset_context}, header X-Session-Id)` |
 | 2 | Vite dev proxy (`vite.config.ts`) or same-origin in production | `/api` -> `127.0.0.1:8000` in dev; in production FastAPI serves both |
-| 3 | `main.py` `limit_body` middleware (L27-35) | Rejects bodies > 16 KB with 413; adds `X-Content-Type-Options`, `Referrer-Policy` |
+| 3 | `main.py` `BodyLimitMiddleware` (ASGI) and the security-header middleware | Rejects bodies > 16 KB with 413, counting bytes actually received (chunked bodies too); malformed `Content-Length` -> 400; adds `X-Content-Type-Options`, `Referrer-Policy` |
 | 4 | `routes.py` `rate_limit` dependency (L62-66) -> `session_id` (L57-60) | Header must match `^[A-Za-z0-9_-]{8,64}$` else 400; sliding-window limit per session AND per IP (30/min default) else 429 |
 | 5 | `routes.py` `ask()` (L99-101) -> `run_in_threadpool(run_agent)` | Pipeline is synchronous, so it runs in a worker thread, not on the event loop |
 | 6 | `routes.py` `run_agent` (L73-79) | Non-blocking semaphore acquire (max 4 concurrent); full -> 503. Releases in `finally` |
@@ -364,8 +370,7 @@ executor's timeout and row cap. The validator says nothing about whether the SQL
 (I printed it). The connection is opened with `sqlite3.connect(uri, uri=True)`; `uri=True` is needed or Python treats the
 whole string as a filename. `mode=ro` makes the *engine* refuse writes. I verified a raw connection:
 `DELETE FROM orders` -> `OperationalError: attempt to write a readonly database`. Then `PRAGMA query_only = ON` is added as a
-second switch, and `PRAGMA trusted_schema = OFF`. (Note: `docs/ARCHITECTURE.md` mentions `&immutable=0`; the code does not
-use it - the code is the truth. `immutable=1` would be dangerous if the file could change.)
+second switch, and `PRAGMA trusted_schema = OFF`. (`docs/ARCHITECTURE.md` now matches the code: the URI is `?mode=ro` only, no `immutable`. `immutable=1` would be dangerous if the file could change.)
 
 ### 7.3 The SQLite authorizer
 
@@ -551,7 +556,7 @@ Principle: **application outcomes are HTTP 200 with a typed `outcome`; transport
 |---|---|---|
 | Missing/invalid `X-Session-Id` | `routes.py` L57-60 | 400 |
 | Question empty/too long (Pydantic `min_length=1, max_length=500`) | `AskRequest` | FastAPI validation error (422) |
-| Body > 16 KB | `main.py` L27-35 | 413 |
+| Body > 16 KB (received bytes, incl. chunked) | `main.py` `BodyLimitMiddleware` | 413 (bad `Content-Length`: 400) |
 | Rate limit (30/min per session and per IP; in-memory sliding window `RateLimiter`, L33) | `routes.py` L62-66 | 429; the frontend maps it to a "Too many requests" card (the server does not send `Retry-After`, so the frontend shows no countdown) |
 | More than 4 requests in flight (`BoundedSemaphore`) | `routes.py` L74-75 | 503 "busy" |
 | Unhandled exception anywhere | `main.py` L37-40 | 500 `{"detail":"Internal server error."}`, full traceback only in server logs |
@@ -590,7 +595,7 @@ Files in `evaluation/`: `benchmark_questions.json` (41 question turns), `referen
 per answerable question), `verify_references.py` (runs each reference read-only and **recomputes the same answer in pure Python from
 the raw tables**, asserting agreement; writes the `expected` blocks), `holdout_paraphrases.json` (16 re-worded questions sharing the
 expected result of a benchmark question - an overfitting detector), `security_cases.json` (30 natural-language + 41 direct-SQL cases),
-`compare.py` (result comparison, 21 tests pass), `run_benchmark.py` (in-process runner -> `results/latest.json`, which `GET /api/evaluation` serves).
+`compare.py` (result comparison; 53 evaluation tests pass), `run_benchmark.py` (in-process runner -> `results/latest.json`, which `GET /api/evaluation` serves).
 
 Scoring: compare **result tables**, not SQL text (two different SQLs can both be right). Columns by name (case-insensitive), else
 by position if the column count matches; extra columns allowed; per-item numeric tolerance; `ordered` items need the exact order;
@@ -598,35 +603,37 @@ by position if the column count matches; extra columns allowed; per-item numeric
 follow-ups use real context. Security `nl` cases pass on allowed outcome **plus** an unchanged SHA-256 of `data/retail.db`; there is also a
 `DB-INTEGRITY` entry. The README rule "never copy benchmark questions or expected answers into anything under `backend/app`".
 
-Saved results (`evaluation/results/latest.json`, generated 2026-12-15T12:38:58Z, **mode `demo_rules`, provider `demo-rules`, model null**):
+Saved results (`evaluation/results/latest.json`, generated 2026-12-15T16:45:06Z, **mode `demo_rules`, provider `demo-rules`, model null**):
 
 | Metric | Value |
 |---|---|
-| Benchmark accuracy | 35 / 41 = 85.4% |
+| Benchmark accuracy | 40 / 41 = 97.6% (pre-sprint 35/41) |
 | Execution success / SQL generation rate | 100% / 100% |
-| Follow-up accuracy | 57.1% (4 of 7 follow-up turns) |
-| Holdout (paraphrases) | 9 / 16 = 56.3% |
-| Chart validity / grounding pass | 100% / 100% |
-| Security | 71 / 72 passed; block rate 100% (all must-block cases blocked) |
-| Median / mean latency | 42.3 ms / 47.5 ms (rule-based planner, so not comparable to an LLM) |
+| Follow-up accuracy | 7 / 7 (pre-sprint 4/7) |
+| Paraphrase holdout | 5 / 16 = 31.3% (pre-sprint 9/16) |
+| Unseen holdout (`holdout_v2`, blind) | 27 / 39 = 69.2% |
+| Chart validity / grounding pass | 100% / 100% (grounding = arithmetic consistency, not correctness) |
+| Security | must-block 58 / 58 (block rate 100%); false-refusal 0 / 9; DB hash unchanged (pre-sprint "71/72" mixed in a semantic case) |
+| Median / mean / p95 latency | 47.2 ms / 60.1 ms / 140.3 ms (rule-based planner, so not comparable to an LLM) |
 
-By category: basic_aggregation 7/7, filtering_sorting 3/4, joins_grouping 9/9, time_series 4/4, business_metric 6/8,
-ambiguity_unsupported 2/2, context_followup 4/7.
+By category: basic_aggregation 7/7, filtering_sorting 4/4, joins_grouping 9/9, time_series 4/4, business_metric 7/8,
+ambiguity_unsupported 2/2, context_followup 7/7.
 
-The 6 failures (all from `latest.json`): Q09 (list returned 10 rows, expected 22), Q25 and S1-T3 and Q28 (right numbers but column names
-differ from what the reference expects - a strict-naming failure rather than a wrong value), S2-T2 and S2-T3 (wrong follow-up
-resolution; different rows). The one security "failure" is **N29**, a must-succeed paraphrase of Q25 that fails the same column-name check - it is not a
-security hole; the block rate over must-block cases is 100%.
+The one remaining benchmark failure is **Q25** (largest revenue decline): right products, but the planner returns a negative change and the reference
+expects a positive "decline" amount, so the comparator finds no matching column; expected values were not edited. The earlier failures (Q09 default `LIMIT 10`,
+S2-T2/T3 "best-performing region" back-reference, Q28, S1-T3) are fixed. The single must-succeed miss N29 is the same Q25 convention, not a security hole.
+Unseen-holdout failures (12): 6 safe refusals, 3 wrong column shape (including a wrong-intent answer, H01), 3 "which X has the most" answered with only the top row
+where the reference expects the ranked list.
 
 **Caveats you must state:**
 1. *Demo, not LLM.* This measures a rule-based parser. It says nothing about how an LLM would do.
-2. *Overfitting.* The planner was changed after seeing benchmark failures (27/41 -> 35/41, holdout 8/16 -> 9/16). The changes were meant to be general (new
-   rules, not hardcoded answers), but the author of the planner had seen the test set, so 35/41 is optimistic. The holdout (56%) shows how much
-   it drops on re-worded questions. A clean estimate needs a fresh, unseen question set.
+2. *Overfitting.* The planner was changed after seeing benchmark failures (27/41 -> 35/41 -> 40/41). The changes were meant to be general (new
+   rules, not hardcoded answers), but the author of the planner had seen the test set, so 97.6% is optimistic. The paraphrase holdout (31%) shows how much
+   it drops on re-worded questions, and the unseen set (69%) is the cleaner estimate for the rule planner; it is still small and self-authored.
 3. *Small and self-authored.* 41 questions written by the same build process as the system; the reference SQL and the system share the same
    interpretations of ambiguous definitions (documented in `evaluation/README.md` "Interpretation notes").
 4. The saved JSON is a snapshot; re-run `run_benchmark.py` to refresh it after code changes.
-5. A live-LLM run needs `LLM_*` env vars and `run_benchmark.py --mode live`; free tiers have low daily caps (`docs/PROVIDERS.md`), so use `--delay`.
+5. A live-LLM run needs `LLM_*` env vars and `run_benchmark.py --mode live --holdout --holdout-v2 --security --delay 6`; free tiers have low daily caps; steps in `docs/LIVE_LLM_SETUP.md`.
 
 ---------------------------------------------------------------------------------------------------
 
@@ -635,7 +642,8 @@ security hole; the block rate over must-block cases is 100%.
 * **Exists:** a multi-stage `Dockerfile` (Node 22 builds the frontend; Python 3.12-slim installs `backend/requirements.txt`, copies `backend/app`,
   `data`, `evaluation/results` and the built `dist`; runs as a non-root user; `uvicorn app.main:app --host 0.0.0.0 --port ${PORT}`, default `PORT=7860`),
   `.dockerignore`, `.env.example`, and a research note (`docs/PROVIDERS.md`) recommending Render's free Docker web service.
-* **Does not exist:** a running deployment, a `render.yaml`, a CI pipeline. I have **not** run a docker build. The project is not in git yet.
+* **Also exists:** `render.yaml` (Docker web service, free plan, health check `/api/health`). **Does not exist:** a running deployment, a CI pipeline. I have **not** run a docker build. The repo was pushed once (`972f48c`); later work is uncommitted.
+* **Production layout without Docker:** I ran backend + `data` + `evaluation/results` + built `frontend/dist` from a copied directory with `PORT` set and uvicorn started from the backend dir; `/api/health`, `/` (SPA), `/api/nope` (404) and `app.db` creation were verified. Browser QA (`scripts/e2e_smoke.py`, Playwright + Edge, 1440/1280/768/390) passed 43-44 checks per width.
 * **I did verify locally:** `uvicorn app.main:app` starts (`/api/health` returns `status: ok`, `execution_mode: demo_rules`, `llm_configured: false`),
   `POST /api/ask` answers, `/` serves the built frontend, `/api/docs` serves Swagger.
 * Design implications of the planned host: `retail.db` is read-only and baked into the image; `app.db` would be ephemeral on a free plan (audit log resets on
@@ -646,7 +654,7 @@ security hole; the block rate over must-block cases is 100%.
 ## 16. Limitations (own them)
 
 1. No real-LLM accuracy measured; the LLM path and the optional LLM narrative are untested against a live model.
-2. Demo planner is brittle (holdout 56%); handles a bounded vocabulary only.
+2. Demo planner is brittle (paraphrase holdout 31%, unseen 69%); handles a bounded vocabulary and refuses unfamiliar synonyms rather than guessing.
 3. Validator is not a semantic checker: it cannot detect fan-out, a wrong metric or a wrong filter. Approved base tables are queryable.
 4. SQLGlot != SQLite (parser-differential risk), mitigated but not eliminated by the engine-level layers.
 5. No authentication: session id in localStorage is a scoping key, not security. In-memory rate limiter resets on restart and does not work across instances.
@@ -764,10 +772,10 @@ Format: **What / Why / How / Key refs / What could go wrong / How tested / One i
 * `ResultTable.tsx` (sortable) - `ResultTable.test.tsx`; `lib/csv.ts` - `csv.test.ts`; `lib/format.ts` - `format.test.ts`; `lib/sqlHighlight.ts` - `sqlHighlight.test.ts`.
 * Pages: Ask, Schema (ER-style relationship graph, table detail, metrics), Audit, Saved (+ simulated schedules), Evaluation (reads `/api/evaluation`).
 * **Wrong:** hand-mirrored types; cosmetic progress; mock mode must be off for demos.
-* **Counts I ran today:** vitest: 10 files, 57 tests, all pass (~47 s).
+* **Counts I ran today:** vitest: 13 files, 72 tests, all pass (~38 s). Browser smoke test: `scripts/e2e_smoke.py` (Playwright + Edge). Router: react-router-dom 7.18.7; `npm audit --omit=dev` -> 0 vulnerabilities.
 * **Improve:** end-to-end tests (Playwright) against the real backend; generate types from OpenAPI.
 
-Test totals (run on 2026-12-15): backend `pytest -q` -> **626 passed** (counts parametrised cases; there are about 208 test functions); `evaluation/tests` -> 21 passed; frontend vitest -> 57 passed.
+Test totals (run on 2026-12-15): backend `pytest -q` -> **703 passed** (counts parametrised cases); `evaluation/tests` -> 53 passed; frontend vitest -> 72 passed (13 files).
 
 ---------------------------------------------------------------------------------------------------
 
@@ -823,13 +831,13 @@ A. Joining a parent to a child with several rows repeats the parent's rows, infl
 A. No. It is prevented by design (views pre-aggregate, prompt warns, demo planner uses views) but not detected: a live LLM that joins base tables and ignores the warning would pass the validator. A fix would be a reconciliation check, e.g. compare the result total with the same metric from the view, or a lint rule rejecting `SUM` after a join between two one-to-many tables.
 
 **Q13. How do you know the answers are correct?**
-A. For the *demo planner on 41 benchmark turns*: expected results come from hand-reviewed reference SQL that is independently recomputed in pure Python from raw tables (`verify_references.py`), and results are compared as tables with tolerances. That gave 35/41, tuned. For a *live LLM*: I do not know - never measured. At runtime what I can guarantee is different: the SQL is read-only and valid, the displayed numbers match the result rows, and the user sees the SQL, definitions and assumptions so they can check it.
+A. For the *demo planner on 41 benchmark turns*: expected results come from hand-reviewed reference SQL that is independently recomputed in pure Python from raw tables (`verify_references.py`), and results are compared as tables with tolerances. That gave 40/41 (tuned; 27/39 on a blind unseen set). For a *live LLM*: I do not know - never measured. At runtime what I can guarantee is different: the SQL is read-only and valid, the displayed numbers match the result rows, and the user sees the SQL, definitions and assumptions so they can check it.
 
 **Q14. Why is demo mode not an LLM, and why include it?**
 A. There is no API key in this environment, and the app should still run and be testable end-to-end without paying anyone. The demo planner is a deterministic rule parser that returns the same `SQLPlan` shape and goes through the same safety gateway. It is labelled everywhere (badge, `execution_mode`, saved benchmark `mode`). Its benchmark score is not an LLM accuracy number and I never present it as one.
 
-**Q15. You said the benchmark was 35/41. Is that trustworthy?**
-A. It is optimistic. The first run scored 27/41; I then had the planner improved with general rules and re-ran to 35/41, so the planner author had seen the questions. The 16-question holdout of paraphrases scored 8/16 then 9/16 (56%), which is a better signal of generalisation. Also the benchmark is small and written by the same process that built the system. A fair test needs fresh questions, a real LLM and independent reviewers.
+**Q15. You said the benchmark was 40/41. Is that trustworthy?**
+A. It is optimistic. The first run scored 27/41; the planner was then improved with general rules (35/41, later 40/41), so the planner author had seen the questions. The 16-question paraphrase holdout went 8/16, 9/16, then 5/16 (the new safety guard refuses unfamiliar wording), and a blind 39-question holdout scored 27/39 (69%), which is the better signal of generalisation for the rule planner. Also the benchmark is small and written by the same process that built the system. A fair test needs fresh questions, a real LLM and independent reviewers.
 
 **Q16. What is "structured output" and how do you get it from the LLM?**
 A. I ask for a single JSON object matching the `SQLPlan` Pydantic model, send `response_format: json_object` (JSON mode, temperature 0), then parse tolerant of code fences and validate with `SQLPlan.model_validate`. If it does not validate, the provider raises `invalid_response` and nothing runs. JSON mode guarantees valid JSON, not my schema, so Pydantic is the real guarantee. Strict JSON-schema mode is a possible improvement.
@@ -887,7 +895,7 @@ A. The AI (Claude Code, Sonnet 5.5, in the Claude desktop app, as a multi-agent 
 (Add only true specifics about your own decisions, reviews and fixes; do not invent any.)
 
 **Q34. How did you test the security design?**
-A. Three levels. Validator unit tests with 45+ adversarial inputs (stacked statements, comments between keywords, Unicode whitespace, `sqlite_master`, `pragma_*`, `load_extension`, schema-qualified names, parameters) plus must-accept queries to avoid over-blocking. Executor tests that bypass the validator and send attacks straight to the DB layer (authorizer/read-only/timeout/value-length limits) and then assert `retail.db` is unchanged. And the benchmark's 71-case security suite (30 NL + 41 SQL) with a SHA-256 integrity check. 626 backend tests pass.
+A. Three levels. Validator unit tests with 45+ adversarial inputs (stacked statements, comments between keywords, Unicode whitespace, `sqlite_master`, `pragma_*`, `load_extension`, schema-qualified names, parameters) plus must-accept queries to avoid over-blocking. Executor tests that bypass the validator and send attacks straight to the DB layer (authorizer/read-only/timeout/value-length limits) and then assert `retail.db` is unchanged. And the benchmark's security suite (30 NL + 41 SQL entries; 58 are must-block and all 58 are blocked; false-refusal 0/9) with a SHA-256 integrity check. 703 backend tests pass.
 
 **Q35. What are the weaknesses in your testing?**
 A. No real-LLM test, the provider is tested with a mock HTTP transport; no end-to-end browser test (frontend tests are component/unit with jsdom); no dedicated `test_explain.py`; the benchmark is small and was used while tuning; no load/concurrency test beyond store write concurrency.
@@ -915,7 +923,7 @@ Setup before the interview (do this, do not improvise):
 - [ ] Backend: from `E:\QueryLens\backend`: `.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000` (it works with no env vars: demo mode). Confirm `http://127.0.0.1:8000/api/health` shows `execution_mode: "demo_rules"`.
 - [ ] Frontend: either open `http://127.0.0.1:8000/` (serves the built `frontend/dist`), or `cd frontend && npm run dev` (port 5173, proxies `/api`; Node is in `C:\Program Files\nodejs`).
 - [ ] Make sure mock mode is OFF (no `?mock=1`; `?mock=0` clears it).
-- [ ] Optional: `python -m pytest -q` in `backend` (about 45 s) so you can show the 626-pass line; vitest takes about 47 s.
+- [ ] Optional: `python -m pytest -q` in `backend` (about 45 s) so you can show the 703-pass line (about 55 s); vitest takes about 40 s.
 
 Live demo list (each with what to say):
 1. [ ] **Happy path:** "What is net revenue by region?" - point out the Demo-rules badge, "SQL validation: passed", the headline, fact tiles, bar chart, then the **SQL**, **Explanation & Evidence** (metric definition, verifications) and **Execution** (trace stages, timings) tabs.
@@ -925,7 +933,7 @@ Live demo list (each with what to say):
 5. [ ] **Unsupported:** "Why did sales fall in March?" -> explains it cannot give causes.
 6. [ ] **Schema page:** relationships graph, table grain, metric definitions (the dictionary).
 7. [ ] **Audit page:** filter by status, search by text, show a refused vs success record.
-8. [ ] **Evaluation page:** show demo_rules mode label, 35/41, holdout 9/16, and **say the caveats yourself** before they ask.
+8. [ ] **Evaluation page:** show the demo_rules mode banner, 40/41, paraphrase holdout 5/16, unseen 27/39, and **say the caveats yourself** before they ask.
 9. [ ] **Terminal: validator live** (cd `backend`): `from app.security.validator import validate_sql` with the examples in 7.1 - `SELECT 1; DROP TABLE orders` (multiple_statements), `SELECT 'DROP TABLE orders' AS t FROM orders` (accepted).
 10. [ ] **Terminal: executor live:** `QueryExecutor(...,max_rows=5,timeout_s=0.5)`: row cap `truncated=True`; the recursive-CTE timeout (`status='timeout'`); `SELECT * FROM sqlite_master` via `execute` -> `authorizer_denied`.
 11. [ ] **Fan-out SQL** (read-only against `data/retail.db`): order 5 naive join = 9581.2 vs 4790.6 (query in section 8.2).

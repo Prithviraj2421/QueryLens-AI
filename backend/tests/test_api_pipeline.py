@@ -174,3 +174,42 @@ def test_schema_metrics_preview_and_evaluation_endpoints(client):
 def test_question_length_validation(client):
     r = client.post("/api/ask", json={"question": "x" * 501}, headers=H1)
     assert r.status_code == 422
+
+
+# ---- request size cap and labelled fallback --------------------------------------------------
+def _app(tmp_path):
+    from app.main import create_app
+    os.environ["APP_DB_PATH"] = str(tmp_path / "a.db")
+    return TestClient(create_app("demo"))
+
+
+def test_body_cap_enforced_on_actual_bytes_even_when_chunked(tmp_path):
+    c = _app(tmp_path)
+
+    def chunks():                                   # generator body => chunked transfer, no Content-Length
+        for _ in range(40):
+            yield b'{"question":"' + b"x" * 1000
+    r = c.post("/api/ask", content=chunks(), headers={**H1, "Content-Type": "application/json"})
+    assert r.status_code == 413
+    assert c.post("/api/ask", content=b"{}", headers={**H1, "Content-Length": "abc", "Content-Type": "application/json"}).status_code in (400, 422)
+    assert c.post("/api/ask", json={"question": "How many customers are registered?"}, headers=H1).status_code == 200
+
+
+def test_invalid_audit_status_is_422_not_500(client):
+    assert client.get("/api/audit?status=x%27%20OR%20%271%27=%271", headers=H1).status_code == 422
+
+
+def test_quota_failure_falls_back_with_explicit_label(svc):
+    from app.providers.demo import DemoRulesPlanner
+    svc.agent.provider = ScriptedProvider([ProviderError("quota", "429")])
+    svc.agent.fallback = DemoRulesPlanner(svc.dictionary, svc.settings.analytics_db_path)
+    r = svc.agent.ask("sess-fallback-1", AskRequest(question="What is net revenue by region?"))
+    assert r.outcome == "success" and r.meta.execution_mode == "demo_rules"
+    assert r.meta.fallback_note and "NOT by the LLM" in r.meta.fallback_note and r.meta.model is None
+    assert svc.store.list_audit("sess-fallback-1")[0].execution_mode == "demo_rules"
+
+
+def test_no_fallback_when_disabled(svc):
+    svc.agent.provider = ScriptedProvider([ProviderError("quota", "429")])
+    svc.agent.fallback = None
+    assert svc.agent.ask("sess-fallback-2", AskRequest(question="How many customers?")).outcome == "provider_failure"

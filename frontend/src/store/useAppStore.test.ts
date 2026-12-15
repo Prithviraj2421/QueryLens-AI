@@ -5,7 +5,7 @@ import { ApiError } from "../services/errors";
 import { mockAsk, EMPTY_CONTEXT } from "../services/mockData";
 
 describe("app store", () => {
-  beforeEach(() => useAppStore.setState({ turns: [], chips: [], context: null, busy: false, healthError: null }));
+  beforeEach(() => useAppStore.setState({ turns: [], chips: [], context: null, busy: false, healthError: null, contextError: null }));
   afterEach(() => vi.restoreAllMocks());
 
   it("appends a finished turn and adopts the response context/chips", async () => {
@@ -49,6 +49,6 @@ describe("app store", () => {
     useAppStore.setState({ chips: [{ kind: "period", label: "Period", value: "2025" }] });
     await useAppStore.getState().clearContext();
     expect(useAppStore.getState().chips).toHaveLength(1);
-    expect(useAppStore.getState().healthError).toBe("offline");
+    expect(useAppStore.getState().contextError).toBe("offline");
   });
 });

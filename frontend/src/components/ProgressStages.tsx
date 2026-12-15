@@ -17,7 +17,7 @@ export default function ProgressStages({ stepMs = 900 }: { stepMs?: number }) {
   return (
     <ol className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Analysis progress" role="status">
       {STAGES.map((s, i) => (
-        <li key={s} className={`flex items-center gap-1.5 text-sm ${i < step ? "text-emerald-800" : i === step ? "font-semibold text-slate-900" : "text-slate-500"}`}
+        <li key={s} className={`flex items-center gap-1.5 text-sm ${i < step ? "text-teal-800" : i === step ? "font-semibold text-slate-900" : "text-slate-500"}`}
           aria-current={i === step ? "step" : undefined}>
           {i < step ? <Check size={14} aria-hidden="true" /> : i === step ? <span className="h-3 w-3 animate-pulse rounded-full bg-accent-600" aria-hidden="true" /> : <span className="h-3 w-3 rounded-full border border-slate-300" aria-hidden="true" />}
           {s}

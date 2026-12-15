@@ -87,6 +87,8 @@ export interface ExecutionMeta {
   llm_calls: number;
   attempts: number;
   validation: "passed" | "blocked" | "not_run";
+  /** Set when the live LLM failed and the rule-based planner answered instead. */
+  fallback_note?: string | null;
 }
 
 export interface AskResponse {
@@ -196,29 +198,35 @@ export interface MetricsResponse {
 // ------------------------------------------------------------- evaluation (tolerant shape)
 export type EvalMode = "live_llm" | "demo_rules" | "replay";
 export interface EvalSummary {
-  total?: number; passed?: number; accuracy?: number; execution_success_rate?: number;
+  total?: number; passed?: number; failed?: number; accuracy?: number; execution_success_rate?: number;
   sql_generation_rate?: number; followup_accuracy?: number; security_total?: number;
   security_passed?: number; security_block_rate?: number; median_latency_ms?: number;
-  mean_latency_ms?: number; chart_validity_rate?: number; grounding_pass_rate?: number;
+  mean_latency_ms?: number; p95_latency_ms?: number; chart_validity_rate?: number; grounding_pass_rate?: number;
+  false_refusal_rate?: number; must_succeed_total?: number; must_succeed_passed?: number;
 }
 export interface EvalResult {
   id?: string; category?: string; question?: string; passed?: boolean; failure_category?: string | null;
   expected?: unknown; actual?: unknown; sql?: string | null; latency_ms?: number | null; notes?: string | null;
+  detail?: string | null; difficulty?: string | null;
 }
 export interface EvalSecurity {
   id?: string; kind?: string; input?: string; passed?: boolean; expected?: unknown; actual?: unknown;
 }
+export interface EvalHoldout { total: number; passed: number; accuracy?: number; items?: EvalResult[] }
 export interface EvaluationData {
   available?: boolean;
+  hint?: string;
   source?: string;
   generated_at?: string;
   mode?: EvalMode;
   provider?: string | null;
   model?: string | null;
   dataset_version?: string;
+  dataset_sha256?: string;
   summary?: EvalSummary;
   by_category?: { category: string; total: number; passed: number }[];
-  holdout?: { total: number; passed: number } | null;
+  holdout?: EvalHoldout | null;
+  unseen_holdout?: EvalHoldout | null;
   failures_by_type?: Record<string, number>;
   results?: EvalResult[];
   security?: EvalSecurity[];

@@ -44,20 +44,33 @@ describe("outcome states", () => {
     render(<TransportError kind="network" message="offline" retryAfterS={null} onRetry={() => {}} />);
     expect(screen.getByText("Network error")).toBeTruthy();
   });
-  it("success card shows verification badges only from explanation.verifications", () => {
+  it("evidence tab shows a failed arithmetic check as failed, never as passed", () => {
     const r = ask("net sales by region");
-    r.explanation!.verifications = [{ name: "Totals match", passed: false, detail: "off by 1" }];
+    r.explanation!.verifications = [{ name: "total_recomputed", passed: false, detail: "off by 1" }];
     render(<AnswerCard r={r} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Explanation & Evidence" }));
-    expect(screen.getByText("Totals match")).toBeTruthy();
-    expect(screen.getByText("(failed)")).toBeTruthy();
-    expect(screen.queryByText(/\(passed\)/)).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Evidence" }));
+    expect(screen.getByText("Arithmetic consistency")).toBeTruthy();
+    expect(screen.getByLabelText("Failed")).toBeTruthy();
+    expect(screen.getByText(/do not match the returned results/)).toBeTruthy();
   });
-  it("success card with no verifications states none were run", () => {
+  it("evidence tab lists only checks that were reported and always carries the limits note", () => {
     const r = ask("net sales by region");
     r.explanation!.verifications = [];
+    r.meta.validation = "not_run";
     render(<AnswerCard r={r} />);
-    fireEvent.click(screen.getByRole("tab", { name: "Explanation & Evidence" }));
-    expect(screen.getByText(/No verification checks were run/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Evidence" }));
+    expect(screen.getByText(/No checks were recorded/)).toBeTruthy();
+    expect(screen.queryByText("Arithmetic consistency")).toBeNull();
+    expect(screen.getByText(/do not prove the question was interpreted correctly/)).toBeTruthy();
+  });
+  it("shows the fallback notice and the interpretation only when the data says so", () => {
+    const r = ask("net sales by region");
+    const { unmount } = render(<AnswerCard r={r} />);
+    expect(screen.queryByTestId("fallback-notice")).toBeNull();
+    expect(screen.getByTestId("interpreted-as").textContent).toContain(r.resolved_question);
+    unmount();
+    r.meta.fallback_note = "The live LLM was unavailable (quota).";
+    render(<AnswerCard r={r} />);
+    expect(screen.getByTestId("fallback-notice").textContent).toMatch(/Answered by the rule-based planner because the live LLM was unavailable/);
   });
 });

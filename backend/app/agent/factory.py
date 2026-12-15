@@ -45,7 +45,11 @@ def build_services(settings: Settings | None = None, mode: str = "auto", app_db_
     store = AppStore(app_db_path or settings.app_db_path)
     store.init()
     provider = build_provider(settings, dictionary, mode)
-    agent = AnalystAgent(settings, schema, dictionary, gateway, store, provider)
+    fallback = None
+    if provider.mode == "live_llm" and settings.fallback_to_demo:
+        from app.providers.demo import DemoRulesPlanner
+        fallback = DemoRulesPlanner(dictionary, settings.analytics_db_path)
+    agent = AnalystAgent(settings, schema, dictionary, gateway, store, provider, fallback)
     return Services(settings, schema, dictionary, gateway, store, provider, agent)
 
 

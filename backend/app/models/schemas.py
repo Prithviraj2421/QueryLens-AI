@@ -44,6 +44,9 @@ class ConversationContext(BaseModel):
     last_top_entity: Optional[str] = None  # first-row label of the last categorical result (for "that region")
     assumptions: list[str] = []
     turn_count: int = 0
+    # OPTIONAL (added for "the lowest region" follow-ups): dimension -> complete ranked entity list (best first) of the
+    # most recent unlimited ranking of that dimension in this topic. Empty by default; old stored contexts stay valid.
+    dimension_rankings: dict[str, list[str]] = {}
 
 
 class ContextChip(BaseModel):
@@ -155,6 +158,8 @@ class ExecutionMeta(BaseModel):
     llm_calls: int = 0
     attempts: int = 0                      # SQL generation attempts (1 + corrections)
     validation: Literal["passed", "blocked", "not_run"] = "not_run"
+    # set ONLY when the live LLM failed and the rule-based demo planner answered instead (never silent)
+    fallback_note: Optional[str] = None
 
 
 class AskResponse(BaseModel):

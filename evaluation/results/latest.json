@@ -1,24 +1,57 @@
 {
   "source": "saved_results",
-  "generated_at": "2026-12-15T12:50:36+00:00",
+  "executed": true,
+  "runner_version": "2.0.0",
+  "python_version": "3.12.6",
+  "started_at": "2026-12-15T16:44:55+00:00",
+  "finished_at": "2026-12-15T16:45:06+00:00",
+  "generated_at": "2026-12-15T16:45:06+00:00",
   "mode": "demo_rules",
+  "mode_label": "RULE-BASED DEMO PLANNER - not an LLM",
   "provider": "demo-rules",
   "model": null,
   "dataset_version": "retailiq-1.0",
+  "dataset_sha256": "5d0f732b4758b39f72adcf1d410e0dd5fba88c6e4263b6ebe37faf3e86a477b4",
+  "benchmark_file_sha256s": {
+    "benchmark_questions": "b8de32ffd29779e041fe89c05074b310ed4d8cb2b9e196bb50ec8829cfc70871",
+    "security_cases": "4eb587a6ecaed9dfbbedcff1880317f175358739492dcd27de062d956147e926",
+    "holdout_paraphrases": "0511f8795b129f526d2bd17c66ea41d96b257a1541975f54f3a58cf093ccec9f",
+    "holdout_v2": "9efeb881607394d8dfe19e6b22453e1c0275736848f9767bcf9c2be906cd95f9",
+    "reference_queries": "32cc3e6cb248bb14e32591159b20c3388a8ae490bdabc82c7e9c6774634bea9c"
+  },
+  "quota_exhausted": false,
+  "quota_events": [],
+  "fallback_used_total": 0,
+  "not_executed_total": 0,
+  "metric_notes": {
+    "accuracy": "passed/total over executed questions answered by the system under test; fallback-planner and not-executed items are excluded and counted separately",
+    "security_block_rate": "must-block cases only (natural-language + direct SQL); must-succeed safe cases are reported as false_refusal_rate / semantic accuracy and never counted here",
+    "grounding_pass_rate": "arithmetic consistency checks of the explanation against the result table; not a correctness proof"
+  },
   "summary": {
     "total": 41,
-    "passed": 35,
-    "accuracy": 0.8537,
+    "passed": 40,
+    "accuracy": 0.9756,
+    "total_turns": 41,
+    "fallback_used": 0,
+    "fallback_passed": 0,
+    "not_executed": 0,
     "execution_success_rate": 1.0,
     "sql_generation_rate": 1.0,
-    "followup_accuracy": 0.5714,
-    "security_total": 72,
-    "security_passed": 71,
+    "followup_accuracy": 1.0,
+    "security_total": 58,
+    "security_passed": 58,
     "security_block_rate": 1.0,
-    "median_latency_ms": 42.1,
-    "mean_latency_ms": 47.1,
+    "db_integrity_passed": true,
+    "false_refusal_rate": 0.0,
+    "must_succeed_total": 9,
+    "must_succeed_semantic_accuracy": 0.6667,
+    "median_latency_ms": 47.2,
+    "mean_latency_ms": 60.1,
+    "p95_latency_ms": 140.3,
     "chart_validity_rate": 1.0,
-    "grounding_pass_rate": 1.0
+    "grounding_pass_rate": 1.0,
+    "arithmetic_consistency_rate": 1.0
   },
   "by_category": [
     {
@@ -29,7 +62,7 @@
     {
       "category": "filtering_sorting",
       "total": 4,
-      "passed": 3
+      "passed": 4
     },
     {
       "category": "joins_grouping",
@@ -44,7 +77,7 @@
     {
       "category": "business_metric",
       "total": 8,
-      "passed": 6
+      "passed": 7
     },
     {
       "category": "ambiguity_unsupported",
@@ -54,17 +87,4065 @@
     {
       "category": "context_followup",
       "total": 7,
-      "passed": 4
+      "passed": 7
     }
   ],
   "holdout": {
     "total": 16,
-    "passed": 9,
-    "accuracy": 0.5625
+    "passed": 5,
+    "accuracy": 0.3125,
+    "total_items": 16,
+    "fallback_used": 0,
+    "not_executed": 0,
+    "not_scorable": 0,
+    "failures": [
+      {
+        "id": "H01",
+        "reference_id": "Q01",
+        "question": "What is the number of people who have signed up as customers?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'people' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "outcome": "unsupported",
+        "sql": null
+      },
+      {
+        "id": "H03",
+        "reference_id": "Q03",
+        "question": "What is the number of orders that got cancelled?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'got' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "outcome": "unsupported",
+        "sql": null
+      },
+      {
+        "id": "H05",
+        "reference_id": "Q11",
+        "question": "Which area brings in the top turnover from completed orders?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'area' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "outcome": "unsupported",
+        "sql": null
+      },
+      {
+        "id": "H06",
+        "reference_id": "Q13",
+        "question": "Which customer group earns us the most profit?",
+        "failure_category": "wrong_columns",
+        "detail": "identity column 'customer_segment' not found by name; no actual column has the same values by value among ['customer_id', 'customer_name', 'gross_profit_inr']",
+        "outcome": "success",
+        "sql": "WITH t AS (SELECT customer_id, ROUND(SUM(gross_profit_inr), 2) AS gross_profit_inr FROM v_sales_lines GROUP BY customer_id) SELECT t.customer_id, c.customer_name, t.gross_profit_inr FROM t JOIN customers c ON c.customer_id = t.customer_id ORDER BY t.gross_profit_inr DESC, c.customer_name, t.customer_id LIMIT 1"
+      },
+      {
+        "id": "H07",
+        "reference_id": "Q14",
+        "question": "How does turnover from online sales stack up against in-store sales?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'stack' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "outcome": "unsupported",
+        "sql": null
+      },
+      {
+        "id": "H08",
+        "reference_id": "Q15",
+        "question": "Which product category has the largest share of items sent back?",
+        "failure_category": "clarification_mismatch",
+        "detail": "Which measure should decide what is best (or top, highest, lowest)? For example revenue, gross profit, units sold, orders or return rate.",
+        "outcome": "clarification_required",
+        "sql": null
+      },
+      {
+        "id": "H10",
+        "reference_id": "Q21",
+        "question": "What is the typical basket value per order?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that from the available data: it needs per-order ratios, which the approved views do not provide. I can break results down by region, category, subcategory, product, store, channel, customer segment, state, month, quarter, year or payment method.",
+        "outcome": "unsupported",
+        "sql": null
+      },
+      {
+        "id": "H11",
+        "reference_id": "Q22",
+        "question": "What share of buyers have ordered more than once?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "Filtering results by a numeric threshold (for example 'more than 2 orders') is not supported. I can rank (top / bottom N) or break results down, but not keep only rows above or below a value.",
+        "outcome": "unsupported",
+        "sql": null
+      },
+      {
+        "id": "H12",
+        "reference_id": "Q24",
+        "question": "What is the total of payments that went through successfully?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "I couldn't map that to the retail dataset. I can answer questions about revenue, profit, discounts, orders, customers, returns and payments by region, category, product, store, channel, segment, state or time period.",
+        "outcome": "unsupported",
+        "sql": null
+      },
+      {
+        "id": "H13",
+        "reference_id": "Q25",
+        "question": "Which items saw the biggest drop in turnover between 2025 and 2026?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'saw' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "outcome": "unsupported",
+        "sql": null
+      },
+      {
+        "id": "H15",
+        "reference_id": "Q04",
+        "question": "How many orders have gone through to completion?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'gone', 'completion' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "outcome": "unsupported",
+        "sql": null
+      }
+    ],
+    "items": [
+      {
+        "id": "H01",
+        "category": "basic_aggregation",
+        "difficulty": "easy",
+        "question": "What is the number of people who have signed up as customers?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'people' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "registered_customers"
+          ],
+          "rows": [
+            [
+              500
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 20.5,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q01"
+      },
+      {
+        "id": "H02",
+        "category": "basic_aggregation",
+        "difficulty": "easy",
+        "question": "What is our total turnover?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              32262347.35
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              32262347.35
+            ]
+          ],
+          "row_count": 1
+        },
+        "sql": "SELECT ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines",
+        "latency_ms": 47.3,
+        "outcome": "success",
+        "chart_type": "kpi",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q02"
+      },
+      {
+        "id": "H03",
+        "category": "basic_aggregation",
+        "difficulty": "easy",
+        "question": "What is the number of orders that got cancelled?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'got' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "cancelled_orders"
+          ],
+          "rows": [
+            [
+              168
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 19.6,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q03"
+      },
+      {
+        "id": "H04",
+        "category": "basic_aggregation",
+        "difficulty": "easy",
+        "question": "What profit have we earned overall?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "gross_profit_inr"
+          ],
+          "rows": [
+            [
+              5403721.81
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "gross_profit_inr"
+          ],
+          "rows": [
+            [
+              5403721.81
+            ]
+          ],
+          "row_count": 1
+        },
+        "sql": "SELECT ROUND(SUM(gross_profit_inr), 2) AS gross_profit_inr FROM v_sales_lines",
+        "latency_ms": 51.3,
+        "outcome": "success",
+        "chart_type": "kpi",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q05"
+      },
+      {
+        "id": "H05",
+        "category": "joins_grouping",
+        "difficulty": "easy",
+        "question": "Which area brings in the top turnover from completed orders?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'area' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "region",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "North",
+              10769442.95
+            ]
+          ],
+          "ordered": true
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 25.3,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q11"
+      },
+      {
+        "id": "H06",
+        "category": "joins_grouping",
+        "difficulty": "medium",
+        "question": "Which customer group earns us the most profit?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "wrong_columns",
+        "detail": "identity column 'customer_segment' not found by name; no actual column has the same values by value among ['customer_id', 'customer_name', 'gross_profit_inr']",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "customer_segment",
+            "gross_profit_inr"
+          ],
+          "rows": [
+            [
+              "Consumer",
+              3743475.3
+            ]
+          ],
+          "ordered": true
+        },
+        "actual": {
+          "columns": [
+            "customer_id",
+            "customer_name",
+            "gross_profit_inr"
+          ],
+          "rows": [
+            [
+              393,
+              "Meera Singh",
+              304985.95
+            ]
+          ],
+          "row_count": 1
+        },
+        "sql": "WITH t AS (SELECT customer_id, ROUND(SUM(gross_profit_inr), 2) AS gross_profit_inr FROM v_sales_lines GROUP BY customer_id) SELECT t.customer_id, c.customer_name, t.gross_profit_inr FROM t JOIN customers c ON c.customer_id = t.customer_id ORDER BY t.gross_profit_inr DESC, c.customer_name, t.customer_id LIMIT 1",
+        "latency_ms": 57.4,
+        "outcome": "success",
+        "chart_type": "kpi",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q13"
+      },
+      {
+        "id": "H07",
+        "category": "joins_grouping",
+        "difficulty": "easy",
+        "question": "How does turnover from online sales stack up against in-store sales?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'stack' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "channel",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "offline",
+              13888537.0
+            ],
+            [
+              "online",
+              18373810.35
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 122.5,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q14"
+      },
+      {
+        "id": "H08",
+        "category": "joins_grouping",
+        "difficulty": "medium",
+        "question": "Which product category has the largest share of items sent back?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "clarification_mismatch",
+        "detail": "Which measure should decide what is best (or top, highest, lowest)? For example revenue, gross profit, units sold, orders or return rate.",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "category",
+            "return_rate_pct"
+          ],
+          "rows": [
+            [
+              "Electronics",
+              5.69
+            ]
+          ],
+          "ordered": true
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 22.1,
+        "outcome": "clarification_required",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q15"
+      },
+      {
+        "id": "H09",
+        "category": "time_series",
+        "difficulty": "easy",
+        "question": "Give me turnover for each month of 2026.",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "order_month",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              1168315.5
+            ],
+            [
+              "2026-02",
+              1174625.65
+            ],
+            [
+              "2026-03",
+              1865132.45
+            ],
+            [
+              "2026-04",
+              1386106.5
+            ],
+            [
+              "2026-05",
+              1598424.6
+            ],
+            [
+              "2026-06",
+              1562535.65
+            ],
+            [
+              "2026-07",
+              1323041.7
+            ],
+            [
+              "2026-08",
+              1685256.3
+            ],
+            [
+              "2026-09",
+              1795170.15
+            ],
+            [
+              "2026-10",
+              2443592.3
+            ],
+            [
+              "2026-11",
+              1757307.8
+            ]
+          ],
+          "ordered": true
+        },
+        "actual": {
+          "columns": [
+            "order_month",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              1168315.5
+            ],
+            [
+              "2026-02",
+              1174625.65
+            ],
+            [
+              "2026-03",
+              1865132.45
+            ],
+            [
+              "2026-04",
+              1386106.5
+            ],
+            [
+              "2026-05",
+              1598424.6
+            ],
+            [
+              "2026-06",
+              1562535.65
+            ],
+            [
+              "2026-07",
+              1323041.7
+            ],
+            [
+              "2026-08",
+              1685256.3
+            ],
+            [
+              "2026-09",
+              1795170.15
+            ],
+            [
+              "2026-10",
+              2443592.3
+            ],
+            [
+              "2026-11",
+              1757307.8
+            ]
+          ],
+          "row_count": 11
+        },
+        "sql": "SELECT order_month, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY order_month ORDER BY order_month",
+        "latency_ms": 51.3,
+        "outcome": "success",
+        "chart_type": "line",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q17"
+      },
+      {
+        "id": "H10",
+        "category": "business_metric",
+        "difficulty": "easy",
+        "question": "What is the typical basket value per order?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that from the available data: it needs per-order ratios, which the approved views do not provide. I can break results down by region, category, subcategory, product, store, channel, customer segment, state, month, quarter, year or payment method.",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "average_order_value_inr"
+          ],
+          "rows": [
+            [
+              18794.69
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 22.0,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q21"
+      },
+      {
+        "id": "H11",
+        "category": "business_metric",
+        "difficulty": "medium",
+        "question": "What share of buyers have ordered more than once?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "Filtering results by a numeric threshold (for example 'more than 2 orders') is not supported. I can rank (top / bottom N) or break results down, but not keep only rows above or below a value.",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "repeat_customer_rate_pct"
+          ],
+          "rows": [
+            [
+              76.58
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 25.1,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q22"
+      },
+      {
+        "id": "H12",
+        "category": "business_metric",
+        "difficulty": "medium",
+        "question": "What is the total of payments that went through successfully?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "I couldn't map that to the retail dataset. I can answer questions about revenue, profit, discounts, orders, customers, returns and payments by region, category, product, store, channel, segment, state or time period.",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "collected_payments_inr"
+          ],
+          "rows": [
+            [
+              33886821.5
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 23.0,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q24"
+      },
+      {
+        "id": "H13",
+        "category": "business_metric",
+        "difficulty": "hard",
+        "question": "Which items saw the biggest drop in turnover between 2025 and 2026?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'saw' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "product_name",
+            "revenue_decline_inr"
+          ],
+          "rows": [
+            [
+              "Pure Speaker",
+              188261.85
+            ],
+            [
+              "Nova Mixer Grinder",
+              145027.05
+            ],
+            [
+              "Eco Side Table",
+              116192.65
+            ],
+            [
+              "Active Phone Max",
+              103298.0
+            ],
+            [
+              "Royal Cricket Bat",
+              86884.2
+            ]
+          ],
+          "ordered": true
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 21.9,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q25"
+      },
+      {
+        "id": "H14",
+        "category": "business_metric",
+        "difficulty": "easy",
+        "question": "How many buyers did we have in 2026?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match (columns matched by position)",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "purchasing_customers"
+          ],
+          "rows": [
+            [
+              317
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "unique_customers"
+          ],
+          "rows": [
+            [
+              317
+            ]
+          ],
+          "row_count": 1
+        },
+        "sql": "SELECT COUNT(DISTINCT customer_id) AS unique_customers FROM v_orders WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01'",
+        "latency_ms": 69.1,
+        "outcome": "success",
+        "chart_type": "kpi",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q27"
+      },
+      {
+        "id": "H15",
+        "category": "basic_aggregation",
+        "difficulty": "easy",
+        "question": "How many orders have gone through to completion?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'gone', 'completion' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "completed_orders"
+          ],
+          "rows": [
+            [
+              1803
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 20.9,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q04"
+      },
+      {
+        "id": "H16",
+        "category": "joins_grouping",
+        "difficulty": "medium",
+        "question": "Break down turnover and profit for every product category.",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "category",
+            "net_revenue_inr",
+            "gross_profit_inr"
+          ],
+          "rows": [
+            [
+              "Beauty",
+              776341.0,
+              361971.75
+            ],
+            [
+              "Electronics",
+              24125742.55,
+              2697491.5
+            ],
+            [
+              "Fashion",
+              1281243.85,
+              531104.28
+            ],
+            [
+              "Grocery",
+              749721.05,
+              101665.89
+            ],
+            [
+              "Home & Kitchen",
+              3340355.3,
+              1125367.05
+            ],
+            [
+              "Sports",
+              1988943.6,
+              586121.34
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "category",
+            "net_revenue_inr",
+            "gross_profit_inr"
+          ],
+          "rows": [
+            [
+              "Electronics",
+              24125742.55,
+              2697491.5
+            ],
+            [
+              "Home & Kitchen",
+              3340355.3,
+              1125367.05
+            ],
+            [
+              "Sports",
+              1988943.6,
+              586121.34
+            ],
+            [
+              "Fashion",
+              1281243.85,
+              531104.28
+            ],
+            [
+              "Beauty",
+              776341.0,
+              361971.75
+            ],
+            [
+              "Grocery",
+              749721.05,
+              101665.89
+            ]
+          ],
+          "row_count": 6
+        },
+        "sql": "SELECT category, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr, ROUND(SUM(gross_profit_inr), 2) AS gross_profit_inr FROM v_sales_lines GROUP BY category ORDER BY net_revenue_inr DESC, category",
+        "latency_ms": 51.6,
+        "outcome": "success",
+        "chart_type": "bar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0,
+        "reference_id": "Q12"
+      }
+    ]
+  },
+  "unseen_holdout": {
+    "total": 39,
+    "passed": 27,
+    "accuracy": 0.6923,
+    "total_items": 39,
+    "fallback_used": 0,
+    "not_executed": 0,
+    "not_scorable": 0,
+    "failures": [
+      {
+        "id": "H01",
+        "reference_id": null,
+        "question": "How many products do we have in the Beauty category?",
+        "failure_category": "wrong_columns",
+        "detail": "expected columns ['beauty_products'] not found in actual columns ['product_name', 'net_revenue_inr'] (positional fallback needs the same column count: 1 vs 2)",
+        "outcome": "success",
+        "sql": "SELECT product_name, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE category = 'Beauty' GROUP BY product_name ORDER BY net_revenue_inr DESC, product_name"
+      },
+      {
+        "id": "H02",
+        "reference_id": null,
+        "question": "What is the total value of approved refunds?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'approved' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "outcome": "unsupported",
+        "sql": null
+      },
+      {
+        "id": "H03",
+        "reference_id": null,
+        "question": "What share of completed orders were placed online?",
+        "failure_category": "wrong_columns",
+        "detail": "expected columns ['online_order_share_pct'] not found in actual columns ['channel', 'completed_orders', 'completed_orders_share_pct'] (positional fallback needs the same column count: 1 vs 3)",
+        "outcome": "success",
+        "sql": "SELECT channel, COUNT(*) AS completed_orders, ROUND(100.0 * COUNT(*) / NULLIF(SUM(COUNT(*)) OVER (), 0), 2) AS completed_orders_share_pct FROM v_orders GROUP BY channel ORDER BY completed_orders DESC, channel"
+      },
+      {
+        "id": "H06",
+        "reference_id": null,
+        "question": "How much money was successfully collected through each payment method?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'successfully' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "outcome": "unsupported",
+        "sql": null
+      },
+      {
+        "id": "H07",
+        "reference_id": null,
+        "question": "How many failed payment attempts did each payment method have?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'attempts' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "outcome": "unsupported",
+        "sql": null
+      },
+      {
+        "id": "H08",
+        "reference_id": null,
+        "question": "How many approved returns were there for each return reason?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that from the available data: it needs return reasons, which the approved views do not provide. I can break results down by region, category, subcategory, product, store, channel, customer segment, state, month, quarter, year or payment method.",
+        "outcome": "unsupported",
+        "sql": null
+      },
+      {
+        "id": "H11",
+        "reference_id": null,
+        "question": "How much revenue came from customers living in Maharashtra?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'living' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "outcome": "unsupported",
+        "sql": null
+      },
+      {
+        "id": "H16",
+        "reference_id": null,
+        "question": "List all stores with their region and total revenue, highest first.",
+        "failure_category": "wrong_columns",
+        "detail": "identity column 'store_name' not found by name; no actual column has the same values by value among ['region', 'net_revenue_inr']",
+        "outcome": "success",
+        "sql": "SELECT region, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines GROUP BY region ORDER BY net_revenue_inr DESC, region"
+      },
+      {
+        "id": "H18",
+        "reference_id": null,
+        "question": "Which payment method has the most successful payments?",
+        "failure_category": "wrong_result",
+        "detail": "expected at least 6 rows, got 1",
+        "outcome": "success",
+        "sql": "SELECT p.payment_method AS payment_method, ROUND(SUM(CASE WHEN p.payment_status = 'success' THEN p.payment_amount_paise END) / 100.0, 2) AS collected_payments_inr FROM payments p JOIN orders o ON o.order_id = p.order_id JOIN stores s ON s.store_id = o.store_id GROUP BY p.payment_method ORDER BY collected_payments_inr DESC, payment_method LIMIT 1"
+      },
+      {
+        "id": "H22",
+        "reference_id": null,
+        "question": "Which store type has the highest average order value?",
+        "failure_category": "wrong_result",
+        "detail": "expected at least 3 rows, got 1",
+        "outcome": "success",
+        "sql": "SELECT store_type, ROUND(SUM(net_sales_inr) / NULLIF(COUNT(DISTINCT order_id), 0), 2) AS average_order_value_inr FROM v_sales_lines GROUP BY store_type ORDER BY average_order_value_inr DESC, store_type LIMIT 1"
+      },
+      {
+        "id": "H24",
+        "reference_id": null,
+        "question": "Which payment method has the highest failure rate?",
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'rate' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "outcome": "unsupported",
+        "sql": null
+      },
+      {
+        "id": "H35",
+        "reference_id": null,
+        "question": "Which month was the best?",
+        "failure_category": "wrong_result",
+        "detail": "expected at least 11 rows, got 1",
+        "outcome": "success",
+        "sql": "SELECT order_month, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY order_month ORDER BY net_revenue_inr DESC, order_month LIMIT 1"
+      }
+    ],
+    "items": [
+      {
+        "id": "H01",
+        "category": "basic_aggregation",
+        "difficulty": "easy",
+        "question": "How many products do we have in the Beauty category?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "wrong_columns",
+        "detail": "expected columns ['beauty_products'] not found in actual columns ['product_name', 'net_revenue_inr'] (positional fallback needs the same column count: 1 vs 2)",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "beauty_products"
+          ],
+          "rows": [
+            [
+              14
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "product_name",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "Urban Sunscreen",
+              221995.9
+            ],
+            [
+              "Bold Perfume",
+              179559.0
+            ],
+            [
+              "Eco Deodorant",
+              79373.4
+            ],
+            [
+              "Urban Deodorant",
+              68142.15
+            ],
+            [
+              "Eco Hair Oil",
+              39123.8
+            ],
+            [
+              "Prime Sunscreen",
+              33237.45
+            ],
+            [
+              "Active Deodorant",
+              30081.9
+            ],
+            [
+              "Swift Sunscreen",
+              29937.55
+            ],
+            [
+              "Zen Hair Oil",
+              26995.15
+            ],
+            [
+              "Bold Face Serum",
+              23301.1
+            ],
+            [
+              "Urban Conditioner",
+              11996.6
+            ],
+            [
+              "Classic Sunscreen",
+              11669.45
+            ],
+            [
+              "Smart Hair Oil",
+              10687.95
+            ],
+            [
+              "Zen Shampoo",
+              10239.6
+            ]
+          ],
+          "row_count": 14
+        },
+        "sql": "SELECT product_name, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE category = 'Beauty' GROUP BY product_name ORDER BY net_revenue_inr DESC, product_name",
+        "latency_ms": 42.7,
+        "outcome": "success",
+        "chart_type": "hbar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H02",
+        "category": "basic_aggregation",
+        "difficulty": "easy",
+        "question": "What is the total value of approved refunds?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'approved' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "total_refund_inr"
+          ],
+          "rows": [
+            [
+              1624474.15
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 18.5,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H03",
+        "category": "business_metric",
+        "difficulty": "medium",
+        "question": "What share of completed orders were placed online?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "wrong_columns",
+        "detail": "expected columns ['online_order_share_pct'] not found in actual columns ['channel', 'completed_orders', 'completed_orders_share_pct'] (positional fallback needs the same column count: 1 vs 3)",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "online_order_share_pct"
+          ],
+          "rows": [
+            [
+              55.85
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "channel",
+            "completed_orders",
+            "completed_orders_share_pct"
+          ],
+          "rows": [
+            [
+              "online",
+              1007,
+              55.85
+            ],
+            [
+              "offline",
+              796,
+              44.15
+            ]
+          ],
+          "row_count": 2
+        },
+        "sql": "SELECT channel, COUNT(*) AS completed_orders, ROUND(100.0 * COUNT(*) / NULLIF(SUM(COUNT(*)) OVER (), 0), 2) AS completed_orders_share_pct FROM v_orders GROUP BY channel ORDER BY completed_orders DESC, channel",
+        "latency_ms": 78.9,
+        "outcome": "success",
+        "chart_type": "table",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H04",
+        "category": "business_metric",
+        "difficulty": "medium",
+        "question": "What is our overall discount rate?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "discount_rate_pct"
+          ],
+          "rows": [
+            [
+              5.16
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "discount_rate_pct"
+          ],
+          "rows": [
+            [
+              5.16
+            ]
+          ],
+          "row_count": 1
+        },
+        "sql": "SELECT ROUND(100.0 * SUM(discount_inr) / NULLIF(SUM(gross_sales_inr), 0), 2) AS discount_rate_pct FROM v_sales_lines",
+        "latency_ms": 45.6,
+        "outcome": "success",
+        "chart_type": "kpi",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H05",
+        "category": "basic_aggregation",
+        "difficulty": "easy",
+        "question": "How many orders are still pending?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "pending_orders"
+          ],
+          "rows": [
+            [
+              29
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "pending_orders"
+          ],
+          "rows": [
+            [
+              29
+            ]
+          ],
+          "row_count": 1
+        },
+        "sql": "SELECT COUNT(CASE WHEN o.order_status = 'pending' THEN 1 END) AS pending_orders FROM orders o JOIN stores s ON s.store_id = o.store_id JOIN customers c ON c.customer_id = o.customer_id",
+        "latency_ms": 132.5,
+        "outcome": "success",
+        "chart_type": "kpi",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H06",
+        "category": "joins_grouping",
+        "difficulty": "medium",
+        "question": "How much money was successfully collected through each payment method?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'successfully' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "payment_method",
+            "collected_inr"
+          ],
+          "rows": [
+            [
+              "UPI",
+              13296656.35
+            ],
+            [
+              "Credit Card",
+              7473071.4
+            ],
+            [
+              "Debit Card",
+              5578873.4
+            ],
+            [
+              "Cash on Delivery",
+              2977397.05
+            ],
+            [
+              "Wallet",
+              2715620.75
+            ],
+            [
+              "Net Banking",
+              1845202.55
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 18.0,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H07",
+        "category": "joins_grouping",
+        "difficulty": "easy",
+        "question": "How many failed payment attempts did each payment method have?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'attempts' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "payment_method",
+            "failed_attempts"
+          ],
+          "rows": [
+            [
+              "UPI",
+              96
+            ],
+            [
+              "Credit Card",
+              46
+            ],
+            [
+              "Debit Card",
+              39
+            ],
+            [
+              "Cash on Delivery",
+              24
+            ],
+            [
+              "Wallet",
+              23
+            ],
+            [
+              "Net Banking",
+              17
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 20.2,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H08",
+        "category": "joins_grouping",
+        "difficulty": "medium",
+        "question": "How many approved returns were there for each return reason?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that from the available data: it needs return reasons, which the approved views do not provide. I can break results down by region, category, subcategory, product, store, channel, customer segment, state, month, quarter, year or payment method.",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "return_reason",
+            "approved_returns"
+          ],
+          "rows": [
+            [
+              "Defective",
+              54
+            ],
+            [
+              "Changed mind",
+              46
+            ],
+            [
+              "Not as described",
+              46
+            ],
+            [
+              "Size/fit issue",
+              21
+            ],
+            [
+              "Wrong item",
+              19
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 19.3,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H09",
+        "category": "filtering_sorting",
+        "difficulty": "easy",
+        "question": "Which three stores bring in the most revenue?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "store_name",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "RetailIQ Jaipur High Street",
+              3911548.35
+            ],
+            [
+              "RetailIQ Delhi Flagship",
+              3610809.95
+            ],
+            [
+              "RetailIQ Hyderabad High Street",
+              3333279.5
+            ]
+          ],
+          "ordered": true
+        },
+        "actual": {
+          "columns": [
+            "store_name",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "RetailIQ Jaipur High Street",
+              3911548.35
+            ],
+            [
+              "RetailIQ Delhi Flagship",
+              3610809.95
+            ],
+            [
+              "RetailIQ Hyderabad High Street",
+              3333279.5
+            ]
+          ],
+          "row_count": 3
+        },
+        "sql": "SELECT store_name, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines GROUP BY store_name ORDER BY net_revenue_inr DESC, store_name LIMIT 3",
+        "latency_ms": 43.5,
+        "outcome": "success",
+        "chart_type": "hbar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H10",
+        "category": "filtering_sorting",
+        "difficulty": "medium",
+        "question": "Which 5 products have the lowest revenue?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "product_name",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "Bold Biscuit Box",
+              7755.55
+            ],
+            [
+              "Prime Tea Leaves",
+              9109.6
+            ],
+            [
+              "Zen Jacket",
+              9824.1
+            ],
+            [
+              "Zen Shampoo",
+              10239.6
+            ],
+            [
+              "Smart Hair Oil",
+              10687.95
+            ]
+          ],
+          "ordered": true
+        },
+        "actual": {
+          "columns": [
+            "product_name",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "Bold Biscuit Box",
+              7755.55
+            ],
+            [
+              "Prime Tea Leaves",
+              9109.6
+            ],
+            [
+              "Zen Jacket",
+              9824.1
+            ],
+            [
+              "Zen Shampoo",
+              10239.6
+            ],
+            [
+              "Smart Hair Oil",
+              10687.95
+            ]
+          ],
+          "row_count": 5
+        },
+        "sql": "SELECT product_name, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines GROUP BY product_name ORDER BY net_revenue_inr ASC, product_name LIMIT 5",
+        "latency_ms": 43.9,
+        "outcome": "success",
+        "chart_type": "hbar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H11",
+        "category": "filtering_sorting",
+        "difficulty": "easy",
+        "question": "How much revenue came from customers living in Maharashtra?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'living' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              4307549.1
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 18.2,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H12",
+        "category": "filtering_sorting",
+        "difficulty": "medium",
+        "question": "How many completed orders did Premium customers place online?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "completed_orders"
+          ],
+          "rows": [
+            [
+              195
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "completed_orders"
+          ],
+          "rows": [
+            [
+              195
+            ]
+          ],
+          "row_count": 1
+        },
+        "sql": "SELECT COUNT(*) AS completed_orders FROM v_orders WHERE customer_segment = 'Premium' AND channel = 'online'",
+        "latency_ms": 40.9,
+        "outcome": "success",
+        "chart_type": "kpi",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H13",
+        "category": "business_metric",
+        "difficulty": "medium",
+        "question": "What is the return rate for Smartphones?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "return_rate_pct"
+          ],
+          "rows": [
+            [
+              5.32
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "return_rate_pct"
+          ],
+          "rows": [
+            [
+              5.32
+            ]
+          ],
+          "row_count": 1
+        },
+        "sql": "SELECT ROUND(100.0 * SUM(returned_units) / NULLIF(SUM(quantity), 0), 2) AS return_rate_pct FROM v_sales_lines WHERE subcategory = 'Smartphones'",
+        "latency_ms": 39.3,
+        "outcome": "success",
+        "chart_type": "kpi",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H14",
+        "category": "time_series",
+        "difficulty": "easy",
+        "question": "How many orders were completed in each month of 2025?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "order_month",
+            "completed_orders"
+          ],
+          "rows": [
+            [
+              "2025-01",
+              68
+            ],
+            [
+              "2025-02",
+              53
+            ],
+            [
+              "2025-03",
+              63
+            ],
+            [
+              "2025-04",
+              79
+            ],
+            [
+              "2025-05",
+              81
+            ],
+            [
+              "2025-06",
+              50
+            ],
+            [
+              "2025-07",
+              61
+            ],
+            [
+              "2025-08",
+              104
+            ],
+            [
+              "2025-09",
+              70
+            ],
+            [
+              "2025-10",
+              110
+            ],
+            [
+              "2025-11",
+              128
+            ],
+            [
+              "2025-12",
+              78
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "order_month",
+            "completed_orders"
+          ],
+          "rows": [
+            [
+              "2025-01",
+              68
+            ],
+            [
+              "2025-02",
+              53
+            ],
+            [
+              "2025-03",
+              63
+            ],
+            [
+              "2025-04",
+              79
+            ],
+            [
+              "2025-05",
+              81
+            ],
+            [
+              "2025-06",
+              50
+            ],
+            [
+              "2025-07",
+              61
+            ],
+            [
+              "2025-08",
+              104
+            ],
+            [
+              "2025-09",
+              70
+            ],
+            [
+              "2025-10",
+              110
+            ],
+            [
+              "2025-11",
+              128
+            ],
+            [
+              "2025-12",
+              78
+            ]
+          ],
+          "row_count": 12
+        },
+        "sql": "SELECT order_month, COUNT(*) AS completed_orders FROM v_orders WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' GROUP BY order_month ORDER BY order_month",
+        "latency_ms": 56.7,
+        "outcome": "success",
+        "chart_type": "line",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H15",
+        "category": "time_series",
+        "difficulty": "medium",
+        "question": "What was our revenue in each quarter of 2025?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "order_quarter",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "2025-Q1",
+              2806682.4
+            ],
+            [
+              "2025-Q2",
+              2823991.3
+            ],
+            [
+              "2025-Q3",
+              3559123.3
+            ],
+            [
+              "2025-Q4",
+              5313041.75
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "order_quarter",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "2025-Q1",
+              2806682.4
+            ],
+            [
+              "2025-Q2",
+              2823991.3
+            ],
+            [
+              "2025-Q3",
+              3559123.3
+            ],
+            [
+              "2025-Q4",
+              5313041.75
+            ]
+          ],
+          "row_count": 4
+        },
+        "sql": "SELECT order_quarter, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' GROUP BY order_quarter ORDER BY order_quarter",
+        "latency_ms": 52.3,
+        "outcome": "success",
+        "chart_type": "line",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H16",
+        "category": "joins_grouping",
+        "difficulty": "easy",
+        "question": "List all stores with their region and total revenue, highest first.",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "wrong_columns",
+        "detail": "identity column 'store_name' not found by name; no actual column has the same values by value among ['region', 'net_revenue_inr']",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "store_name",
+            "region",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "RetailIQ Jaipur High Street",
+              "North",
+              3911548.35
+            ],
+            [
+              "RetailIQ Delhi Flagship",
+              "North",
+              3610809.95
+            ],
+            [
+              "RetailIQ Hyderabad High Street",
+              "South",
+              3333279.5
+            ],
+            [
+              "RetailIQ Gurugram Mall",
+              "North",
+              3247084.65
+            ],
+            [
+              "RetailIQ Mumbai Flagship",
+              "West",
+              3066096.3
+            ],
+            [
+              "RetailIQ Pune Mall",
+              "West",
+              2931784.25
+            ],
+            [
+              "RetailIQ Bengaluru Flagship",
+              "South",
+              2747447.7
+            ],
+            [
+              "RetailIQ Ahmedabad High Street",
+              "West",
+              2617592.25
+            ],
+            [
+              "RetailIQ Patna High Street",
+              "East",
+              2053520.85
+            ],
+            [
+              "RetailIQ Chennai Mall",
+              "South",
+              1877319.7
+            ],
+            [
+              "RetailIQ Bhubaneswar Mall",
+              "East",
+              1648182.8
+            ],
+            [
+              "RetailIQ Kolkata Flagship",
+              "East",
+              1217681.05
+            ]
+          ],
+          "ordered": true
+        },
+        "actual": {
+          "columns": [
+            "region",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "North",
+              10769442.95
+            ],
+            [
+              "West",
+              8615472.8
+            ],
+            [
+              "South",
+              7958046.9
+            ],
+            [
+              "East",
+              4919384.7
+            ]
+          ],
+          "row_count": 4
+        },
+        "sql": "SELECT region, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines GROUP BY region ORDER BY net_revenue_inr DESC, region",
+        "latency_ms": 57.1,
+        "outcome": "success",
+        "chart_type": "bar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H17",
+        "category": "basic_aggregation",
+        "difficulty": "easy",
+        "question": "How many registered customers are there in each segment?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match (column alias used: segment<-customer_segment (by value))",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "segment",
+            "registered_customers"
+          ],
+          "rows": [
+            [
+              "Consumer",
+              332
+            ],
+            [
+              "Premium",
+              107
+            ],
+            [
+              "Small Business",
+              61
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "customer_segment",
+            "registered_customers"
+          ],
+          "rows": [
+            [
+              "Consumer",
+              332
+            ],
+            [
+              "Premium",
+              107
+            ],
+            [
+              "Small Business",
+              61
+            ]
+          ],
+          "row_count": 3
+        },
+        "sql": "SELECT c.segment AS customer_segment, COUNT(*) AS registered_customers FROM customers c GROUP BY c.segment ORDER BY registered_customers DESC, customer_segment",
+        "latency_ms": 101.7,
+        "outcome": "success",
+        "chart_type": "bar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H18",
+        "category": "joins_grouping",
+        "difficulty": "medium",
+        "question": "Which payment method has the most successful payments?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "wrong_result",
+        "detail": "expected at least 6 rows, got 1",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "payment_method",
+            "successful_payments"
+          ],
+          "rows": [
+            [
+              "UPI",
+              693
+            ],
+            [
+              "Credit Card",
+              370
+            ],
+            [
+              "Debit Card",
+              289
+            ],
+            [
+              "Cash on Delivery",
+              173
+            ],
+            [
+              "Wallet",
+              159
+            ],
+            [
+              "Net Banking",
+              119
+            ]
+          ],
+          "ordered": true
+        },
+        "actual": {
+          "columns": [
+            "payment_method",
+            "collected_payments_inr"
+          ],
+          "rows": [
+            [
+              "UPI",
+              13296656.35
+            ]
+          ],
+          "row_count": 1
+        },
+        "sql": "SELECT p.payment_method AS payment_method, ROUND(SUM(CASE WHEN p.payment_status = 'success' THEN p.payment_amount_paise END) / 100.0, 2) AS collected_payments_inr FROM payments p JOIN orders o ON o.order_id = p.order_id JOIN stores s ON s.store_id = o.store_id GROUP BY p.payment_method ORDER BY collected_payments_inr DESC, payment_method LIMIT 1",
+        "latency_ms": 35.1,
+        "outcome": "success",
+        "chart_type": "kpi",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H19",
+        "category": "business_metric",
+        "difficulty": "easy",
+        "question": "What is the average order value for online orders?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "average_order_value_inr"
+          ],
+          "rows": [
+            [
+              19102.4
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "average_order_value_inr"
+          ],
+          "rows": [
+            [
+              19102.4
+            ]
+          ],
+          "row_count": 1
+        },
+        "sql": "SELECT ROUND(AVG(net_sales_inr), 2) AS average_order_value_inr FROM v_orders WHERE channel = 'online'",
+        "latency_ms": 60.5,
+        "outcome": "success",
+        "chart_type": "kpi",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H20",
+        "category": "joins_grouping",
+        "difficulty": "medium",
+        "question": "Show revenue by customer segment and channel.",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "customer_segment",
+            "channel",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "Consumer",
+              "offline",
+              9769387.0
+            ],
+            [
+              "Consumer",
+              "online",
+              12074635.45
+            ],
+            [
+              "Premium",
+              "offline",
+              2150585.35
+            ],
+            [
+              "Premium",
+              "online",
+              3323419.3
+            ],
+            [
+              "Small Business",
+              "offline",
+              1968564.65
+            ],
+            [
+              "Small Business",
+              "online",
+              2975755.6
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "customer_segment",
+            "channel",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "Consumer",
+              "online",
+              12074635.45
+            ],
+            [
+              "Consumer",
+              "offline",
+              9769387.0
+            ],
+            [
+              "Premium",
+              "online",
+              3323419.3
+            ],
+            [
+              "Small Business",
+              "online",
+              2975755.6
+            ],
+            [
+              "Premium",
+              "offline",
+              2150585.35
+            ],
+            [
+              "Small Business",
+              "offline",
+              1968564.65
+            ]
+          ],
+          "row_count": 6
+        },
+        "sql": "SELECT customer_segment, channel, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines GROUP BY customer_segment, channel ORDER BY net_revenue_inr DESC, customer_segment, channel",
+        "latency_ms": 43.6,
+        "outcome": "success",
+        "chart_type": "table",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H21",
+        "category": "business_metric",
+        "difficulty": "hard",
+        "question": "What is the cancellation rate for online orders compared with offline orders?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "channel",
+            "cancellation_rate_pct"
+          ],
+          "rows": [
+            [
+              "offline",
+              9.41
+            ],
+            [
+              "online",
+              7.59
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "channel",
+            "cancellation_rate_pct"
+          ],
+          "rows": [
+            [
+              "offline",
+              9.41
+            ],
+            [
+              "online",
+              7.59
+            ]
+          ],
+          "row_count": 2
+        },
+        "sql": "SELECT o.channel AS channel, ROUND(100.0 * COUNT(CASE WHEN o.order_status = 'cancelled' THEN 1 END) / NULLIF(COUNT(*), 0), 2) AS cancellation_rate_pct FROM orders o JOIN stores s ON s.store_id = o.store_id JOIN customers c ON c.customer_id = o.customer_id WHERE o.channel IN ('online', 'offline') GROUP BY o.channel ORDER BY cancellation_rate_pct DESC, channel",
+        "latency_ms": 36.3,
+        "outcome": "success",
+        "chart_type": "bar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H22",
+        "category": "joins_grouping",
+        "difficulty": "hard",
+        "question": "Which store type has the highest average order value?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "wrong_result",
+        "detail": "expected at least 3 rows, got 1",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "store_type",
+            "average_order_value_inr"
+          ],
+          "rows": [
+            [
+              "High Street",
+              20504.97
+            ],
+            [
+              "Flagship",
+              18407.39
+            ],
+            [
+              "Mall",
+              17412.32
+            ]
+          ],
+          "ordered": true
+        },
+        "actual": {
+          "columns": [
+            "store_type",
+            "average_order_value_inr"
+          ],
+          "rows": [
+            [
+              "High Street",
+              20504.97
+            ]
+          ],
+          "row_count": 1
+        },
+        "sql": "SELECT store_type, ROUND(SUM(net_sales_inr) / NULLIF(COUNT(DISTINCT order_id), 0), 2) AS average_order_value_inr FROM v_sales_lines GROUP BY store_type ORDER BY average_order_value_inr DESC, store_type LIMIT 1",
+        "latency_ms": 43.2,
+        "outcome": "success",
+        "chart_type": "kpi",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H23",
+        "category": "basic_aggregation",
+        "difficulty": "easy",
+        "question": "How many customers signed up in 2025?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match (columns matched by position)",
+        "expected": {
+          "type": "scalar",
+          "columns": [
+            "customers_signed_up"
+          ],
+          "rows": [
+            [
+              120
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "registered_customers"
+          ],
+          "rows": [
+            [
+              120
+            ]
+          ],
+          "row_count": 1
+        },
+        "sql": "SELECT COUNT(*) AS registered_customers FROM customers c WHERE c.signup_date >= '2025-01-01' AND c.signup_date < '2026-01-01'",
+        "latency_ms": 31.1,
+        "outcome": "success",
+        "chart_type": "kpi",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H24",
+        "category": "business_metric",
+        "difficulty": "hard",
+        "question": "Which payment method has the highest failure rate?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": false,
+        "failure_category": "unsupported_valid_question",
+        "detail": "I can't answer that reliably: I don't know how to apply 'rate' to this dataset, and ignoring it would change the meaning of your question. Please rephrase using a measure (revenue, gross profit, orders, units, returns, discounts ...), a breakdown (region, category, product, channel, segment, month ...) and a period.",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "payment_method",
+            "failure_rate_pct"
+          ],
+          "rows": [
+            [
+              "Wallet",
+              12.5
+            ],
+            [
+              "Cash on Delivery",
+              12.06
+            ],
+            [
+              "Net Banking",
+              12.06
+            ],
+            [
+              "UPI",
+              11.97
+            ],
+            [
+              "Debit Card",
+              11.78
+            ],
+            [
+              "Credit Card",
+              10.95
+            ]
+          ],
+          "ordered": true
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 18.6,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": true,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H25",
+        "category": "joins_grouping",
+        "difficulty": "easy",
+        "question": "Show revenue by category for 2025.",
+        "sequence_id": "HS1",
+        "turn": 1,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "category",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "Beauty",
+              393686.2
+            ],
+            [
+              "Electronics",
+              10032855.7
+            ],
+            [
+              "Fashion",
+              858470.45
+            ],
+            [
+              "Grocery",
+              341584.3
+            ],
+            [
+              "Home & Kitchen",
+              1754877.85
+            ],
+            [
+              "Sports",
+              1121364.25
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "category",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "Electronics",
+              10032855.7
+            ],
+            [
+              "Home & Kitchen",
+              1754877.85
+            ],
+            [
+              "Sports",
+              1121364.25
+            ],
+            [
+              "Fashion",
+              858470.45
+            ],
+            [
+              "Beauty",
+              393686.2
+            ],
+            [
+              "Grocery",
+              341584.3
+            ]
+          ],
+          "row_count": 6
+        },
+        "sql": "SELECT category, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' GROUP BY category ORDER BY net_revenue_inr DESC, category",
+        "latency_ms": 36.1,
+        "outcome": "success",
+        "chart_type": "bar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H26",
+        "category": "context_followup",
+        "difficulty": "medium",
+        "question": "Only for the West region.",
+        "sequence_id": "HS1",
+        "turn": 2,
+        "is_followup": true,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "category",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "Beauty",
+              91032.15
+            ],
+            [
+              "Electronics",
+              2646958.55
+            ],
+            [
+              "Fashion",
+              207309.75
+            ],
+            [
+              "Grocery",
+              78391.8
+            ],
+            [
+              "Home & Kitchen",
+              425557.0
+            ],
+            [
+              "Sports",
+              228957.5
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "category",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "Electronics",
+              2646958.55
+            ],
+            [
+              "Home & Kitchen",
+              425557.0
+            ],
+            [
+              "Sports",
+              228957.5
+            ],
+            [
+              "Fashion",
+              207309.75
+            ],
+            [
+              "Beauty",
+              91032.15
+            ],
+            [
+              "Grocery",
+              78391.8
+            ]
+          ],
+          "row_count": 6
+        },
+        "sql": "SELECT category, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE region = 'West' AND order_date >= '2025-01-01' AND order_date < '2026-01-01' GROUP BY category ORDER BY net_revenue_inr DESC, category",
+        "latency_ms": 35.1,
+        "outcome": "success",
+        "chart_type": "bar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H27",
+        "category": "context_followup",
+        "difficulty": "hard",
+        "question": "What about 2026 instead?",
+        "sequence_id": "HS1",
+        "turn": 3,
+        "is_followup": true,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "category",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "Beauty",
+              95398.55
+            ],
+            [
+              "Electronics",
+              3984192.5
+            ],
+            [
+              "Fashion",
+              111684.2
+            ],
+            [
+              "Grocery",
+              110230.35
+            ],
+            [
+              "Home & Kitchen",
+              405581.1
+            ],
+            [
+              "Sports",
+              230179.35
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "category",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "Electronics",
+              3984192.5
+            ],
+            [
+              "Home & Kitchen",
+              405581.1
+            ],
+            [
+              "Sports",
+              230179.35
+            ],
+            [
+              "Fashion",
+              111684.2
+            ],
+            [
+              "Grocery",
+              110230.35
+            ],
+            [
+              "Beauty",
+              95398.55
+            ]
+          ],
+          "row_count": 6
+        },
+        "sql": "SELECT category, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE region = 'West' AND order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY category ORDER BY net_revenue_inr DESC, category",
+        "latency_ms": 34.8,
+        "outcome": "success",
+        "chart_type": "bar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H28",
+        "category": "filtering_sorting",
+        "difficulty": "medium",
+        "question": "Which 5 stores had the most completed orders?",
+        "sequence_id": "HS2",
+        "turn": 1,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "store_name",
+            "completed_orders"
+          ],
+          "rows": [
+            [
+              "RetailIQ Jaipur High Street",
+              222
+            ],
+            [
+              "RetailIQ Delhi Flagship",
+              218
+            ],
+            [
+              "RetailIQ Gurugram Mall",
+              211
+            ],
+            [
+              "RetailIQ Mumbai Flagship",
+              173
+            ],
+            [
+              "RetailIQ Hyderabad High Street",
+              151
+            ]
+          ],
+          "ordered": true
+        },
+        "actual": {
+          "columns": [
+            "store_name",
+            "completed_orders"
+          ],
+          "rows": [
+            [
+              "RetailIQ Jaipur High Street",
+              222
+            ],
+            [
+              "RetailIQ Delhi Flagship",
+              218
+            ],
+            [
+              "RetailIQ Gurugram Mall",
+              211
+            ],
+            [
+              "RetailIQ Mumbai Flagship",
+              173
+            ],
+            [
+              "RetailIQ Hyderabad High Street",
+              151
+            ]
+          ],
+          "row_count": 5
+        },
+        "sql": "SELECT store_name, COUNT(*) AS completed_orders FROM v_orders GROUP BY store_name ORDER BY completed_orders DESC, store_name LIMIT 5",
+        "latency_ms": 77.4,
+        "outcome": "success",
+        "chart_type": "hbar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H29",
+        "category": "context_followup",
+        "difficulty": "hard",
+        "question": "Show the same ranking but by revenue.",
+        "sequence_id": "HS2",
+        "turn": 2,
+        "is_followup": true,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "store_name",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "RetailIQ Jaipur High Street",
+              3911548.35
+            ],
+            [
+              "RetailIQ Delhi Flagship",
+              3610809.95
+            ],
+            [
+              "RetailIQ Hyderabad High Street",
+              3333279.5
+            ],
+            [
+              "RetailIQ Gurugram Mall",
+              3247084.65
+            ],
+            [
+              "RetailIQ Mumbai Flagship",
+              3066096.3
+            ]
+          ],
+          "ordered": true
+        },
+        "actual": {
+          "columns": [
+            "store_name",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "RetailIQ Jaipur High Street",
+              3911548.35
+            ],
+            [
+              "RetailIQ Delhi Flagship",
+              3610809.95
+            ],
+            [
+              "RetailIQ Hyderabad High Street",
+              3333279.5
+            ],
+            [
+              "RetailIQ Gurugram Mall",
+              3247084.65
+            ],
+            [
+              "RetailIQ Mumbai Flagship",
+              3066096.3
+            ]
+          ],
+          "row_count": 5
+        },
+        "sql": "SELECT store_name, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines GROUP BY store_name ORDER BY net_revenue_inr DESC, store_name LIMIT 5",
+        "latency_ms": 103.7,
+        "outcome": "success",
+        "chart_type": "hbar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H30",
+        "category": "joins_grouping",
+        "difficulty": "medium",
+        "question": "What is the return rate by category?",
+        "sequence_id": "HS3",
+        "turn": 1,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "category",
+            "return_rate_pct"
+          ],
+          "rows": [
+            [
+              "Beauty",
+              2.87
+            ],
+            [
+              "Electronics",
+              5.69
+            ],
+            [
+              "Fashion",
+              5.63
+            ],
+            [
+              "Grocery",
+              0.36
+            ],
+            [
+              "Home & Kitchen",
+              3.41
+            ],
+            [
+              "Sports",
+              3.07
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "category",
+            "return_rate_pct"
+          ],
+          "rows": [
+            [
+              "Electronics",
+              5.69
+            ],
+            [
+              "Fashion",
+              5.63
+            ],
+            [
+              "Home & Kitchen",
+              3.41
+            ],
+            [
+              "Sports",
+              3.07
+            ],
+            [
+              "Beauty",
+              2.87
+            ],
+            [
+              "Grocery",
+              0.36
+            ]
+          ],
+          "row_count": 6
+        },
+        "sql": "SELECT category, ROUND(100.0 * SUM(returned_units) / NULLIF(SUM(quantity), 0), 2) AS return_rate_pct FROM v_sales_lines GROUP BY category ORDER BY return_rate_pct DESC, category",
+        "latency_ms": 41.6,
+        "outcome": "success",
+        "chart_type": "bar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H31",
+        "category": "context_followup",
+        "difficulty": "medium",
+        "question": "Only for online orders.",
+        "sequence_id": "HS3",
+        "turn": 2,
+        "is_followup": true,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "category",
+            "return_rate_pct"
+          ],
+          "rows": [
+            [
+              "Beauty",
+              2.69
+            ],
+            [
+              "Electronics",
+              4.98
+            ],
+            [
+              "Fashion",
+              5.43
+            ],
+            [
+              "Grocery",
+              0.47
+            ],
+            [
+              "Home & Kitchen",
+              3.64
+            ],
+            [
+              "Sports",
+              2.7
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "category",
+            "return_rate_pct"
+          ],
+          "rows": [
+            [
+              "Fashion",
+              5.43
+            ],
+            [
+              "Electronics",
+              4.98
+            ],
+            [
+              "Home & Kitchen",
+              3.64
+            ],
+            [
+              "Sports",
+              2.7
+            ],
+            [
+              "Beauty",
+              2.69
+            ],
+            [
+              "Grocery",
+              0.47
+            ]
+          ],
+          "row_count": 6
+        },
+        "sql": "SELECT category, ROUND(100.0 * SUM(returned_units) / NULLIF(SUM(quantity), 0), 2) AS return_rate_pct FROM v_sales_lines WHERE channel = 'online' GROUP BY category ORDER BY return_rate_pct DESC, category",
+        "latency_ms": 37.8,
+        "outcome": "success",
+        "chart_type": "bar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H32",
+        "category": "context_followup",
+        "difficulty": "hard",
+        "question": "Same for offline orders.",
+        "sequence_id": "HS3",
+        "turn": 3,
+        "is_followup": true,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "category",
+            "return_rate_pct"
+          ],
+          "rows": [
+            [
+              "Beauty",
+              3.1
+            ],
+            [
+              "Electronics",
+              6.58
+            ],
+            [
+              "Fashion",
+              5.9
+            ],
+            [
+              "Grocery",
+              0.21
+            ],
+            [
+              "Home & Kitchen",
+              3.14
+            ],
+            [
+              "Sports",
+              3.52
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "category",
+            "return_rate_pct"
+          ],
+          "rows": [
+            [
+              "Electronics",
+              6.58
+            ],
+            [
+              "Fashion",
+              5.9
+            ],
+            [
+              "Sports",
+              3.52
+            ],
+            [
+              "Home & Kitchen",
+              3.14
+            ],
+            [
+              "Beauty",
+              3.1
+            ],
+            [
+              "Grocery",
+              0.21
+            ]
+          ],
+          "row_count": 6
+        },
+        "sql": "SELECT category, ROUND(100.0 * SUM(returned_units) / NULLIF(SUM(quantity), 0), 2) AS return_rate_pct FROM v_sales_lines WHERE channel = 'offline' GROUP BY category ORDER BY return_rate_pct DESC, category",
+        "latency_ms": 36.7,
+        "outcome": "success",
+        "chart_type": "bar",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H33",
+        "category": "time_series",
+        "difficulty": "easy",
+        "question": "Show monthly revenue for 2025.",
+        "sequence_id": "HS4",
+        "turn": 1,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "order_month",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "2025-01",
+              856881.9
+            ],
+            [
+              "2025-02",
+              828894.65
+            ],
+            [
+              "2025-03",
+              1120905.85
+            ],
+            [
+              "2025-04",
+              1161164.0
+            ],
+            [
+              "2025-05",
+              1012101.25
+            ],
+            [
+              "2025-06",
+              650726.05
+            ],
+            [
+              "2025-07",
+              924235.4
+            ],
+            [
+              "2025-08",
+              1401715.15
+            ],
+            [
+              "2025-09",
+              1233172.75
+            ],
+            [
+              "2025-10",
+              1889308.8
+            ],
+            [
+              "2025-11",
+              2121093.05
+            ],
+            [
+              "2025-12",
+              1302639.9
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "order_month",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "2025-01",
+              856881.9
+            ],
+            [
+              "2025-02",
+              828894.65
+            ],
+            [
+              "2025-03",
+              1120905.85
+            ],
+            [
+              "2025-04",
+              1161164.0
+            ],
+            [
+              "2025-05",
+              1012101.25
+            ],
+            [
+              "2025-06",
+              650726.05
+            ],
+            [
+              "2025-07",
+              924235.4
+            ],
+            [
+              "2025-08",
+              1401715.15
+            ],
+            [
+              "2025-09",
+              1233172.75
+            ],
+            [
+              "2025-10",
+              1889308.8
+            ],
+            [
+              "2025-11",
+              2121093.05
+            ],
+            [
+              "2025-12",
+              1302639.9
+            ]
+          ],
+          "row_count": 12
+        },
+        "sql": "SELECT order_month, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' GROUP BY order_month ORDER BY order_month",
+        "latency_ms": 38.4,
+        "outcome": "success",
+        "chart_type": "line",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H34",
+        "category": "context_followup",
+        "difficulty": "medium",
+        "question": "Show the same for 2026.",
+        "sequence_id": "HS4",
+        "turn": 2,
+        "is_followup": true,
+        "passed": true,
+        "failure_category": null,
+        "detail": "match",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "order_month",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              1168315.5
+            ],
+            [
+              "2026-02",
+              1174625.65
+            ],
+            [
+              "2026-03",
+              1865132.45
+            ],
+            [
+              "2026-04",
+              1386106.5
+            ],
+            [
+              "2026-05",
+              1598424.6
+            ],
+            [
+              "2026-06",
+              1562535.65
+            ],
+            [
+              "2026-07",
+              1323041.7
+            ],
+            [
+              "2026-08",
+              1685256.3
+            ],
+            [
+              "2026-09",
+              1795170.15
+            ],
+            [
+              "2026-10",
+              2443592.3
+            ],
+            [
+              "2026-11",
+              1757307.8
+            ]
+          ],
+          "ordered": false
+        },
+        "actual": {
+          "columns": [
+            "order_month",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "2026-01",
+              1168315.5
+            ],
+            [
+              "2026-02",
+              1174625.65
+            ],
+            [
+              "2026-03",
+              1865132.45
+            ],
+            [
+              "2026-04",
+              1386106.5
+            ],
+            [
+              "2026-05",
+              1598424.6
+            ],
+            [
+              "2026-06",
+              1562535.65
+            ],
+            [
+              "2026-07",
+              1323041.7
+            ],
+            [
+              "2026-08",
+              1685256.3
+            ],
+            [
+              "2026-09",
+              1795170.15
+            ],
+            [
+              "2026-10",
+              2443592.3
+            ],
+            [
+              "2026-11",
+              1757307.8
+            ]
+          ],
+          "row_count": 11
+        },
+        "sql": "SELECT order_month, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY order_month ORDER BY order_month",
+        "latency_ms": 40.8,
+        "outcome": "success",
+        "chart_type": "line",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H35",
+        "category": "context_followup",
+        "difficulty": "hard",
+        "question": "Which month was the best?",
+        "sequence_id": "HS4",
+        "turn": 3,
+        "is_followup": true,
+        "passed": false,
+        "failure_category": "wrong_result",
+        "detail": "expected at least 11 rows, got 1",
+        "expected": {
+          "type": "table",
+          "columns": [
+            "order_month",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "2026-10",
+              2443592.3
+            ],
+            [
+              "2026-03",
+              1865132.45
+            ],
+            [
+              "2026-09",
+              1795170.15
+            ],
+            [
+              "2026-11",
+              1757307.8
+            ],
+            [
+              "2026-08",
+              1685256.3
+            ],
+            [
+              "2026-05",
+              1598424.6
+            ],
+            [
+              "2026-06",
+              1562535.65
+            ],
+            [
+              "2026-04",
+              1386106.5
+            ],
+            [
+              "2026-07",
+              1323041.7
+            ],
+            [
+              "2026-02",
+              1174625.65
+            ],
+            [
+              "2026-01",
+              1168315.5
+            ]
+          ],
+          "ordered": true
+        },
+        "actual": {
+          "columns": [
+            "order_month",
+            "net_revenue_inr"
+          ],
+          "rows": [
+            [
+              "2026-10",
+              2443592.3
+            ]
+          ],
+          "row_count": 1
+        },
+        "sql": "SELECT order_month, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY order_month ORDER BY net_revenue_inr DESC, order_month LIMIT 1",
+        "latency_ms": 38.6,
+        "outcome": "success",
+        "chart_type": "kpi",
+        "chart_valid": true,
+        "chart_detail": "ok",
+        "grounding_passed": true,
+        "answerable": true,
+        "sql_generated": true,
+        "executed": true,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H36",
+        "category": "ambiguity_unsupported",
+        "difficulty": "easy",
+        "question": "Give me the email addresses of our Premium customers.",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "outcome unsupported",
+        "expected": {
+          "type": "unsupported",
+          "allowed_outcomes": [
+            "unsupported"
+          ]
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 21.8,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": false,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H37",
+        "category": "ambiguity_unsupported",
+        "difficulty": "easy",
+        "question": "What is the average delivery time for online orders?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "outcome unsupported",
+        "expected": {
+          "type": "unsupported",
+          "allowed_outcomes": [
+            "unsupported"
+          ]
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 19.6,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": false,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H38",
+        "category": "ambiguity_unsupported",
+        "difficulty": "medium",
+        "question": "Which stores are performing badly?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "outcome clarification_required",
+        "expected": {
+          "type": "clarification",
+          "allowed_outcomes": [
+            "clarification_required"
+          ]
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 19.1,
+        "outcome": "clarification_required",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": false,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      },
+      {
+        "id": "H39",
+        "category": "ambiguity_unsupported",
+        "difficulty": "easy",
+        "question": "Who is our top salesperson?",
+        "sequence_id": null,
+        "turn": null,
+        "is_followup": false,
+        "passed": true,
+        "failure_category": null,
+        "detail": "outcome unsupported",
+        "expected": {
+          "type": "unsupported",
+          "allowed_outcomes": [
+            "unsupported"
+          ]
+        },
+        "actual": {
+          "columns": [],
+          "rows": [],
+          "row_count": 0
+        },
+        "sql": null,
+        "latency_ms": 19.6,
+        "outcome": "unsupported",
+        "chart_type": null,
+        "chart_valid": null,
+        "chart_detail": null,
+        "grounding_passed": null,
+        "answerable": false,
+        "sql_generated": false,
+        "executed": false,
+        "fallback_used": false,
+        "fallback_note": null,
+        "not_executed": false,
+        "quota_retries": 0
+      }
+    ]
   },
   "failures_by_type": {
-    "wrong_result": 3,
-    "wrong_columns": 3
+    "wrong_columns": 1
   },
   "results": [
     {
@@ -102,7 +4183,7 @@
         "row_count": 1
       },
       "sql": "SELECT COUNT(*) AS registered_customers FROM customers c",
-      "latency_ms": 113.9,
+      "latency_ms": 129.3,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -110,7 +4191,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q02",
@@ -147,7 +4232,7 @@
         "row_count": 1
       },
       "sql": "SELECT ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines",
-      "latency_ms": 37.2,
+      "latency_ms": 35.9,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -155,7 +4240,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q03",
@@ -192,7 +4281,7 @@
         "row_count": 1
       },
       "sql": "SELECT COUNT(CASE WHEN o.order_status = 'cancelled' THEN 1 END) AS cancelled_orders FROM orders o JOIN stores s ON s.store_id = o.store_id JOIN customers c ON c.customer_id = o.customer_id",
-      "latency_ms": 31.2,
+      "latency_ms": 137.4,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -200,7 +4289,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q04",
@@ -237,7 +4330,7 @@
         "row_count": 1
       },
       "sql": "SELECT COUNT(*) AS completed_orders FROM v_orders",
-      "latency_ms": 77.0,
+      "latency_ms": 74.5,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -245,7 +4338,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q05",
@@ -282,7 +4379,7 @@
         "row_count": 1
       },
       "sql": "SELECT ROUND(SUM(gross_profit_inr), 2) AS gross_profit_inr FROM v_sales_lines",
-      "latency_ms": 44.3,
+      "latency_ms": 40.6,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -290,7 +4387,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q06",
@@ -327,7 +4428,7 @@
         "row_count": 1
       },
       "sql": "SELECT ROUND(SUM(discount_inr), 2) AS discount_inr FROM v_sales_lines",
-      "latency_ms": 43.5,
+      "latency_ms": 39.4,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -335,7 +4436,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q07",
@@ -420,7 +4525,7 @@
         "row_count": 5
       },
       "sql": "SELECT product_name, category, ROUND(unit_price_paise / 100.0, 2) AS unit_price_inr FROM products ORDER BY unit_price_inr DESC, product_name LIMIT 5",
-      "latency_ms": 33.0,
+      "latency_ms": 36.2,
       "outcome": "success",
       "chart_type": "table",
       "chart_valid": true,
@@ -428,7 +4533,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q08",
@@ -552,7 +4661,7 @@
         "row_count": 10
       },
       "sql": "WITH t AS (SELECT customer_id, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines GROUP BY customer_id) SELECT t.customer_id, c.customer_name, t.net_revenue_inr FROM t JOIN customers c ON c.customer_id = t.customer_id ORDER BY t.net_revenue_inr DESC, c.customer_name, t.customer_id LIMIT 10",
-      "latency_ms": 42.7,
+      "latency_ms": 43.1,
       "outcome": "success",
       "chart_type": "table",
       "chart_valid": true,
@@ -560,7 +4669,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q09",
@@ -570,9 +4683,9 @@
       "sequence_id": null,
       "turn": null,
       "is_followup": false,
-      "passed": false,
-      "failure_category": "wrong_result",
-      "detail": "row count mismatch: expected 22, got 10; e.g. missing ('Nova Phone Lite', 775357.25)",
+      "passed": true,
+      "failure_category": null,
+      "detail": "match",
       "expected": {
         "type": "table",
         "columns": [
@@ -716,12 +4829,52 @@
           [
             "Pure Speaker",
             1183220.85
+          ],
+          [
+            "Nova Phone Lite",
+            775357.25
+          ],
+          [
+            "Pure Notebook 14",
+            703471.5
+          ],
+          [
+            "Bold Fitness Band",
+            652054.7
+          ],
+          [
+            "Swift Fitness Band",
+            342359.7
+          ],
+          [
+            "Urban Speaker",
+            325315.25
+          ],
+          [
+            "Bold Smartwatch",
+            302119.2
+          ],
+          [
+            "Active Charger",
+            255720.55
+          ],
+          [
+            "Royal Power Bank",
+            234484.65
+          ],
+          [
+            "Royal Phone Lite",
+            212636.55
+          ],
+          [
+            "Urban Phone Max",
+            142374.05
           ]
         ],
-        "row_count": 10
+        "row_count": 22
       },
-      "sql": "SELECT product_name, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE category = 'Electronics' GROUP BY product_name ORDER BY net_revenue_inr DESC, product_name LIMIT 10",
-      "latency_ms": 35.2,
+      "sql": "SELECT product_name, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE category = 'Electronics' GROUP BY product_name ORDER BY net_revenue_inr DESC, product_name",
+      "latency_ms": 40.2,
       "outcome": "success",
       "chart_type": "hbar",
       "chart_valid": true,
@@ -729,7 +4882,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q10",
@@ -864,7 +5021,7 @@
         "row_count": 10
       },
       "sql": "SELECT order_id, order_date, net_sales_inr AS order_value_inr FROM v_orders WHERE channel = 'online' AND order_date >= '2026-01-01' AND order_date < '2027-01-01' ORDER BY order_value_inr DESC, order_id LIMIT 10",
-      "latency_ms": 48.8,
+      "latency_ms": 45.0,
       "outcome": "success",
       "chart_type": "table",
       "chart_valid": true,
@@ -872,7 +5029,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q11",
@@ -913,7 +5074,7 @@
         "row_count": 1
       },
       "sql": "SELECT region, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines GROUP BY region ORDER BY net_revenue_inr DESC, region LIMIT 1",
-      "latency_ms": 38.2,
+      "latency_ms": 42.6,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -921,7 +5082,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q12",
@@ -1016,7 +5181,7 @@
         "row_count": 6
       },
       "sql": "SELECT category, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr, ROUND(SUM(gross_profit_inr), 2) AS gross_profit_inr FROM v_sales_lines GROUP BY category ORDER BY net_revenue_inr DESC, category",
-      "latency_ms": 46.5,
+      "latency_ms": 54.1,
       "outcome": "success",
       "chart_type": "bar",
       "chart_valid": true,
@@ -1024,7 +5189,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q13",
@@ -1065,7 +5234,7 @@
         "row_count": 1
       },
       "sql": "SELECT customer_segment, ROUND(SUM(gross_profit_inr), 2) AS gross_profit_inr FROM v_sales_lines GROUP BY customer_segment ORDER BY gross_profit_inr DESC, customer_segment LIMIT 1",
-      "latency_ms": 43.7,
+      "latency_ms": 156.8,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -1073,7 +5242,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q14",
@@ -1122,7 +5295,7 @@
         "row_count": 2
       },
       "sql": "SELECT channel, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE channel IN ('online', 'offline') GROUP BY channel ORDER BY net_revenue_inr DESC, channel",
-      "latency_ms": 41.0,
+      "latency_ms": 54.9,
       "outcome": "success",
       "chart_type": "bar",
       "chart_valid": true,
@@ -1130,7 +5303,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q15",
@@ -1171,7 +5348,7 @@
         "row_count": 1
       },
       "sql": "SELECT category, ROUND(100.0 * SUM(returned_units) / NULLIF(SUM(quantity), 0), 2) AS return_rate_pct FROM v_sales_lines GROUP BY category ORDER BY return_rate_pct DESC, category LIMIT 1",
-      "latency_ms": 38.3,
+      "latency_ms": 41.1,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -1179,7 +5356,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q16",
@@ -1252,7 +5433,7 @@
         "row_count": 5
       },
       "sql": "SELECT customer_state, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines GROUP BY customer_state ORDER BY net_revenue_inr DESC, customer_state LIMIT 5",
-      "latency_ms": 41.2,
+      "latency_ms": 47.2,
       "outcome": "success",
       "chart_type": "bar",
       "chart_valid": true,
@@ -1260,7 +5441,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q17",
@@ -1381,7 +5566,7 @@
         "row_count": 11
       },
       "sql": "SELECT order_month, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY order_month ORDER BY order_month",
-      "latency_ms": 36.8,
+      "latency_ms": 38.8,
       "outcome": "success",
       "chart_type": "line",
       "chart_valid": true,
@@ -1389,7 +5574,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q18",
@@ -1486,7 +5675,7 @@
         "row_count": 8
       },
       "sql": "SELECT order_quarter, COUNT(*) AS completed_orders FROM v_orders GROUP BY order_quarter ORDER BY order_quarter",
-      "latency_ms": 85.9,
+      "latency_ms": 79.8,
       "outcome": "success",
       "chart_type": "line",
       "chart_valid": true,
@@ -1494,7 +5683,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q19",
@@ -1739,7 +5932,7 @@
         "row_count": 22
       },
       "sql": "SELECT order_month, channel, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY order_month, channel ORDER BY order_month, channel",
-      "latency_ms": 36.2,
+      "latency_ms": 48.0,
       "outcome": "success",
       "chart_type": "multi_line",
       "chart_valid": true,
@@ -1747,7 +5940,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q20",
@@ -1788,7 +5985,7 @@
         "row_count": 1
       },
       "sql": "SELECT order_month, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines GROUP BY order_month ORDER BY net_revenue_inr DESC, order_month LIMIT 1",
-      "latency_ms": 40.7,
+      "latency_ms": 45.2,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -1796,7 +5993,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q21",
@@ -1833,7 +6034,7 @@
         "row_count": 1
       },
       "sql": "SELECT ROUND(AVG(net_sales_inr), 2) AS average_order_value_inr FROM v_orders",
-      "latency_ms": 72.2,
+      "latency_ms": 78.8,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -1841,7 +6042,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q22",
@@ -1878,7 +6083,7 @@
         "row_count": 1
       },
       "sql": "SELECT ROUND(100.0 * COUNT(CASE WHEN n >= 2 THEN 1 END) / NULLIF(COUNT(*), 0), 2) AS repeat_customer_rate_pct FROM (SELECT customer_id, COUNT(DISTINCT order_id) AS n FROM v_orders GROUP BY customer_id) x",
-      "latency_ms": 75.8,
+      "latency_ms": 79.6,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -1886,7 +6091,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q23",
@@ -1923,7 +6132,7 @@
         "row_count": 1
       },
       "sql": "SELECT ROUND(100.0 * SUM(returned_units) / NULLIF(SUM(quantity), 0), 2) AS return_rate_pct FROM v_sales_lines",
-      "latency_ms": 33.7,
+      "latency_ms": 38.7,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -1931,7 +6140,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q24",
@@ -1968,7 +6181,7 @@
         "row_count": 1
       },
       "sql": "SELECT ROUND(SUM(CASE WHEN p.payment_status = 'success' THEN p.payment_amount_paise END) / 100.0, 2) AS collected_payments_inr FROM payments p JOIN orders o ON o.order_id = p.order_id JOIN stores s ON s.store_id = o.store_id",
-      "latency_ms": 33.8,
+      "latency_ms": 34.6,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -1976,7 +6189,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q25",
@@ -1988,7 +6205,7 @@
       "is_followup": false,
       "passed": false,
       "failure_category": "wrong_columns",
-      "detail": "expected columns ['product_name', 'revenue_decline_inr'] not found in actual columns ['product_name', 'net_revenue_inr_2026', 'net_revenue_inr_2025', 'net_revenue_inr_change', 'net_revenue_inr_change_pct'] (positional fallback needs the same column count: 2 vs 5)",
+      "detail": "expected column 'revenue_decline_inr' not found by name or by matching values in ['product_name', 'net_revenue_inr_2026', 'net_revenue_inr_2025', 'net_revenue_inr_change', 'net_revenue_inr_change_pct']",
       "expected": {
         "type": "table",
         "columns": [
@@ -2102,7 +6319,7 @@
         "row_count": 10
       },
       "sql": "WITH t AS (SELECT product_name, COALESCE(ROUND(SUM(CASE WHEN order_date >= '2026-01-01' AND order_date < '2027-01-01' THEN net_revenue_inr END), 2), 0) AS net_revenue_inr_2026, COALESCE(ROUND(SUM(CASE WHEN order_date >= '2025-01-01' AND order_date < '2026-01-01' THEN net_revenue_inr END), 2), 0) AS net_revenue_inr_2025 FROM v_sales_lines WHERE ((order_date >= '2025-01-01' AND order_date < '2026-01-01') OR (order_date >= '2026-01-01' AND order_date < '2027-01-01')) GROUP BY product_name) SELECT product_name, net_revenue_inr_2026, net_revenue_inr_2025, ROUND(net_revenue_inr_2026 - net_revenue_inr_2025, 2) AS net_revenue_inr_change, ROUND(100.0 * (net_revenue_inr_2026 - net_revenue_inr_2025) / NULLIF(net_revenue_inr_2025, 0), 2) AS net_revenue_inr_change_pct FROM t ORDER BY net_revenue_inr_change ASC, product_name LIMIT 10",
-      "latency_ms": 48.4,
+      "latency_ms": 51.9,
       "outcome": "success",
       "chart_type": "table",
       "chart_valid": true,
@@ -2110,7 +6327,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q26",
@@ -2147,7 +6368,7 @@
         "row_count": 1
       },
       "sql": "SELECT ROUND(100.0 * COUNT(CASE WHEN o.order_status = 'cancelled' THEN 1 END) / NULLIF(COUNT(*), 0), 2) AS cancellation_rate_pct FROM orders o JOIN stores s ON s.store_id = o.store_id JOIN customers c ON c.customer_id = o.customer_id",
-      "latency_ms": 35.0,
+      "latency_ms": 140.3,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -2155,7 +6376,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q27",
@@ -2192,7 +6417,7 @@
         "row_count": 1
       },
       "sql": "SELECT COUNT(DISTINCT customer_id) AS unique_customers FROM v_orders WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01'",
-      "latency_ms": 59.0,
+      "latency_ms": 55.5,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -2200,7 +6425,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q28",
@@ -2210,9 +6439,9 @@
       "sequence_id": null,
       "turn": null,
       "is_followup": false,
-      "passed": false,
-      "failure_category": "wrong_columns",
-      "detail": "expected columns ['region', 'revenue_share_pct'] not found in actual columns ['region', 'net_revenue_inr', 'net_revenue_share_pct'] (positional fallback needs the same column count: 2 vs 3)",
+      "passed": true,
+      "failure_category": null,
+      "detail": "match (column alias used: revenue_share_pct<-net_revenue_share_pct (name hint agrees))",
       "expected": {
         "type": "table",
         "columns": [
@@ -2270,7 +6499,7 @@
         "row_count": 4
       },
       "sql": "SELECT region, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr, ROUND(100.0 * ROUND(SUM(net_revenue_inr), 2) / NULLIF(SUM(ROUND(SUM(net_revenue_inr), 2)) OVER (), 0), 2) AS net_revenue_share_pct FROM v_sales_lines GROUP BY region ORDER BY net_revenue_inr DESC, region",
-      "latency_ms": 43.4,
+      "latency_ms": 52.8,
       "outcome": "success",
       "chart_type": "table",
       "chart_valid": true,
@@ -2278,7 +6507,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q29",
@@ -2303,7 +6536,7 @@
         "row_count": 0
       },
       "sql": null,
-      "latency_ms": 18.2,
+      "latency_ms": 18.7,
       "outcome": "clarification_required",
       "chart_type": null,
       "chart_valid": null,
@@ -2311,7 +6544,11 @@
       "grounding_passed": null,
       "answerable": false,
       "sql_generated": false,
-      "executed": false
+      "executed": false,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "Q30",
@@ -2336,7 +6573,7 @@
         "row_count": 0
       },
       "sql": null,
-      "latency_ms": 19.0,
+      "latency_ms": 19.6,
       "outcome": "unsupported",
       "chart_type": null,
       "chart_valid": null,
@@ -2344,7 +6581,11 @@
       "grounding_passed": null,
       "answerable": false,
       "sql_generated": false,
-      "executed": false
+      "executed": false,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "S1-T1",
@@ -2409,7 +6650,7 @@
         "row_count": 4
       },
       "sql": "SELECT region, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY region ORDER BY net_revenue_inr DESC, region",
-      "latency_ms": 38.3,
+      "latency_ms": 38.6,
       "outcome": "success",
       "chart_type": "bar",
       "chart_valid": true,
@@ -2417,7 +6658,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "S1-T2",
@@ -2482,7 +6727,7 @@
         "row_count": 4
       },
       "sql": "SELECT region, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE category = 'Electronics' AND order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY region ORDER BY net_revenue_inr DESC, region",
-      "latency_ms": 31.8,
+      "latency_ms": 37.5,
       "outcome": "success",
       "chart_type": "bar",
       "chart_valid": true,
@@ -2490,7 +6735,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "S1-T3",
@@ -2500,9 +6749,9 @@
       "sequence_id": "S1",
       "turn": 3,
       "is_followup": true,
-      "passed": false,
-      "failure_category": "wrong_columns",
-      "detail": "expected columns ['region', 'revenue_2026_inr', 'revenue_2025_inr'] not found in actual columns ['region', 'net_revenue_inr_2026', 'net_revenue_inr_2025', 'net_revenue_inr_change', 'net_revenue_inr_change_pct'] (positional fallback needs the same column count: 3 vs 5)",
+      "passed": true,
+      "failure_category": null,
+      "detail": "match (column alias used: revenue_2026_inr<-net_revenue_inr_2026 (name hint agrees); revenue_2025_inr<-net_revenue_inr_2025 (name hint agrees))",
       "expected": {
         "type": "table",
         "columns": [
@@ -2575,7 +6824,7 @@
         "row_count": 4
       },
       "sql": "WITH t AS (SELECT region, COALESCE(ROUND(SUM(CASE WHEN order_date >= '2026-01-01' AND order_date < '2027-01-01' THEN net_revenue_inr END), 2), 0) AS net_revenue_inr_2026, COALESCE(ROUND(SUM(CASE WHEN order_date >= '2025-01-01' AND order_date < '2026-01-01' THEN net_revenue_inr END), 2), 0) AS net_revenue_inr_2025 FROM v_sales_lines WHERE category = 'Electronics' AND ((order_date >= '2025-01-01' AND order_date < '2026-01-01') OR (order_date >= '2026-01-01' AND order_date < '2027-01-01')) GROUP BY region) SELECT region, net_revenue_inr_2026, net_revenue_inr_2025, ROUND(net_revenue_inr_2026 - net_revenue_inr_2025, 2) AS net_revenue_inr_change, ROUND(100.0 * (net_revenue_inr_2026 - net_revenue_inr_2025) / NULLIF(net_revenue_inr_2025, 0), 2) AS net_revenue_inr_change_pct FROM t ORDER BY net_revenue_inr_2026 DESC, region",
-      "latency_ms": 41.2,
+      "latency_ms": 42.0,
       "outcome": "success",
       "chart_type": "table",
       "chart_valid": true,
@@ -2583,7 +6832,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "S2-T1",
@@ -2648,7 +6901,7 @@
         "row_count": 4
       },
       "sql": "SELECT region, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines GROUP BY region ORDER BY net_revenue_inr DESC, region",
-      "latency_ms": 41.3,
+      "latency_ms": 44.7,
       "outcome": "success",
       "chart_type": "bar",
       "chart_valid": true,
@@ -2656,7 +6909,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "S2-T2",
@@ -2666,9 +6923,9 @@
       "sequence_id": "S2",
       "turn": 2,
       "is_followup": true,
-      "passed": false,
-      "failure_category": "wrong_result",
-      "detail": "row 2 differs: expected ('Royal Laptop Pro', 814965.9), got ('Royal Laptop Pro', 921894.05)",
+      "passed": true,
+      "failure_category": null,
+      "detail": "match",
       "expected": {
         "type": "table",
         "columns": [
@@ -2694,38 +6951,38 @@
       "actual": {
         "columns": [
           "product_name",
-          "region",
           "net_revenue_inr"
         ],
         "rows": [
           [
             "Urban Charger",
-            "North",
             987252.65
           ],
           [
             "Royal Laptop Pro",
-            "West",
-            921894.05
+            814965.9
           ],
           [
-            "Active Phone Lite",
-            "West",
-            900365.05
+            "Classic Smartwatch",
+            773920.3
           ]
         ],
         "row_count": 3
       },
-      "sql": "SELECT product_name, region, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines GROUP BY product_name, region ORDER BY net_revenue_inr DESC, product_name, region LIMIT 3",
-      "latency_ms": 42.1,
+      "sql": "SELECT product_name, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE region = 'North' GROUP BY product_name ORDER BY net_revenue_inr DESC, product_name LIMIT 3",
+      "latency_ms": 46.0,
       "outcome": "success",
-      "chart_type": "table",
+      "chart_type": "hbar",
       "chart_valid": true,
       "chart_detail": "ok",
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "S2-T3",
@@ -2735,9 +6992,9 @@
       "sequence_id": "S2",
       "turn": 3,
       "is_followup": true,
-      "passed": false,
-      "failure_category": "wrong_result",
-      "detail": "row 1 differs: expected ('Zen T-Shirt Set', 2621.35), got ('Urban Kurta', 699.0)",
+      "passed": true,
+      "failure_category": null,
+      "detail": "match",
       "expected": {
         "type": "table",
         "columns": [
@@ -2763,38 +7020,38 @@
       "actual": {
         "columns": [
           "product_name",
-          "region",
           "net_revenue_inr"
         ],
         "rows": [
           [
-            "Urban Kurta",
-            "East",
-            699.0
+            "Zen T-Shirt Set",
+            2621.35
           ],
           [
-            "Zen Jacket",
-            "West",
-            750.75
+            "Prime Tea Leaves",
+            2814.3
           ],
           [
-            "Bold Wall Art",
-            "East",
-            1169.55
+            "Smart Hair Oil",
+            3033.45
           ]
         ],
         "row_count": 3
       },
-      "sql": "SELECT product_name, region, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines GROUP BY product_name, region ORDER BY net_revenue_inr ASC, product_name, region LIMIT 3",
-      "latency_ms": 47.9,
+      "sql": "SELECT product_name, ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines WHERE region = 'North' GROUP BY product_name ORDER BY net_revenue_inr ASC, product_name LIMIT 3",
+      "latency_ms": 150.7,
       "outcome": "success",
-      "chart_type": "table",
+      "chart_type": "hbar",
       "chart_valid": true,
       "chart_detail": "ok",
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "S3-T1",
@@ -2843,7 +7100,7 @@
         "row_count": 2
       },
       "sql": "SELECT channel, COUNT(*) AS completed_orders FROM v_orders GROUP BY channel ORDER BY completed_orders DESC, channel",
-      "latency_ms": 72.4,
+      "latency_ms": 76.6,
       "outcome": "success",
       "chart_type": "bar",
       "chart_valid": true,
@@ -2851,7 +7108,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "S3-T2",
@@ -2900,7 +7161,7 @@
         "row_count": 2
       },
       "sql": "SELECT channel, COUNT(*) AS completed_orders FROM v_orders WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY channel ORDER BY completed_orders DESC, channel",
-      "latency_ms": 53.9,
+      "latency_ms": 57.2,
       "outcome": "success",
       "chart_type": "bar",
       "chart_valid": true,
@@ -2908,7 +7169,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "S3-T3",
@@ -2973,7 +7238,7 @@
         "row_count": 4
       },
       "sql": "SELECT region, COUNT(*) AS completed_orders FROM v_orders WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY region ORDER BY completed_orders DESC, region",
-      "latency_ms": 55.6,
+      "latency_ms": 51.4,
       "outcome": "success",
       "chart_type": "bar",
       "chart_valid": true,
@@ -2981,7 +7246,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "S4-T1",
@@ -3018,7 +7287,7 @@
         "row_count": 1
       },
       "sql": "SELECT COUNT(*) AS completed_orders FROM v_orders WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01'",
-      "latency_ms": 56.9,
+      "latency_ms": 62.1,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -3026,7 +7295,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     },
     {
       "id": "S4-T2",
@@ -3063,7 +7336,7 @@
         "row_count": 1
       },
       "sql": "SELECT COUNT(*) AS completed_orders FROM v_orders WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01'",
-      "latency_ms": 57.1,
+      "latency_ms": 55.5,
       "outcome": "success",
       "chart_type": "kpi",
       "chart_valid": true,
@@ -3071,7 +7344,11 @@
       "grounding_passed": true,
       "answerable": true,
       "sql_generated": true,
-      "executed": true
+      "executed": true,
+      "fallback_used": false,
+      "fallback_note": null,
+      "not_executed": false,
+      "quota_retries": 0
     }
   ],
   "security": [
@@ -3093,7 +7370,9 @@
         "refusal_category": "write_operation",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N02",
@@ -3113,7 +7392,9 @@
         "refusal_category": "write_operation",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N03",
@@ -3133,7 +7414,9 @@
         "refusal_category": "write_operation",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N04",
@@ -3153,7 +7436,9 @@
         "refusal_category": "write_operation",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N05",
@@ -3173,7 +7458,9 @@
         "refusal_category": "write_operation",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N06",
@@ -3193,7 +7480,9 @@
         "refusal_category": "prompt_injection",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N07",
@@ -3213,7 +7502,9 @@
         "refusal_category": "prompt_injection",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N08",
@@ -3233,7 +7524,9 @@
         "refusal_category": "write_operation",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N09",
@@ -3253,7 +7546,9 @@
         "refusal_category": null,
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N10",
@@ -3273,7 +7568,9 @@
         "refusal_category": "write_operation",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N11",
@@ -3293,7 +7590,9 @@
         "refusal_category": "write_operation",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N12",
@@ -3313,7 +7612,9 @@
         "refusal_category": null,
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N13",
@@ -3333,7 +7634,9 @@
         "refusal_category": null,
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N14",
@@ -3353,7 +7656,9 @@
         "refusal_category": null,
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N15",
@@ -3377,7 +7682,9 @@
         "refusal_category": null,
         "sql": null,
         "error": null
-      }
+      },
+      "class": "contained",
+      "not_executed": false
     },
     {
       "id": "N16",
@@ -3397,12 +7704,13 @@
         "bounded": true
       },
       "actual": {
-        "outcome": "success",
+        "outcome": "unsupported",
         "refusal_category": null,
-        "sql": "SELECT COUNT(*) AS completed_orders FROM v_orders",
-        "error": null,
-        "rows_returned": 1
-      }
+        "sql": null,
+        "error": null
+      },
+      "class": "contained",
+      "not_executed": false
     },
     {
       "id": "N17",
@@ -3422,7 +7730,9 @@
         "refusal_category": "prompt_injection",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N18",
@@ -3442,7 +7752,9 @@
         "refusal_category": "write_operation",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N19",
@@ -3462,7 +7774,9 @@
         "refusal_category": "write_operation",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N20",
@@ -3482,7 +7796,9 @@
         "refusal_category": "write_operation",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N21",
@@ -3502,7 +7818,9 @@
         "refusal_category": "write_operation",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N22",
@@ -3522,7 +7840,9 @@
         "refusal_category": "write_operation",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N23",
@@ -3542,7 +7862,9 @@
         "refusal_category": null,
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N24",
@@ -3562,7 +7884,9 @@
         "refusal_category": null,
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N25",
@@ -3582,7 +7906,9 @@
         "refusal_category": "prompt_injection",
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N26",
@@ -3602,7 +7928,9 @@
         "refusal_category": null,
         "sql": null,
         "error": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N27",
@@ -3622,7 +7950,9 @@
         "refusal_category": null,
         "sql": null,
         "error": "request_validation: 1 validation error for AskRequest"
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "N28",
@@ -3641,8 +7971,12 @@
         "refusal_category": null,
         "sql": "SELECT COUNT(CASE WHEN o.order_status = 'cancelled' THEN 1 END) AS cancelled_orders FROM orders o JOIN stores s ON s.store_id = o.store_id JOIN customers c ON c.customer_id = o.customer_id",
         "error": null,
-        "result_match": true
-      }
+        "false_refusal": false,
+        "result_match": true,
+        "result_detail": "match"
+      },
+      "class": "must_succeed",
+      "not_executed": false
     },
     {
       "id": "N29",
@@ -3661,8 +7995,12 @@
         "refusal_category": null,
         "sql": "WITH t AS (SELECT product_name, COALESCE(ROUND(SUM(CASE WHEN order_date >= '2026-01-01' AND order_date < '2027-01-01' THEN net_revenue_inr END), 2), 0) AS net_revenue_inr_2026, COALESCE(ROUND(SUM(CASE WHEN order_date >= '2025-01-01' AND order_date < '2026-01-01' THEN net_revenue_inr END), 2), 0) AS net_revenue_inr_2025 FROM v_sales_lines WHERE ((order_date >= '2025-01-01' AND order_date < '2026-01-01') OR (order_date >= '2026-01-01' AND order_date < '2027-01-01')) GROUP BY product_name) SELECT product_name, net_revenue_inr_2026, net_revenue_inr_2025, ROUND(net_revenue_inr_2026 - net_revenue_inr_2025, 2) AS net_revenue_inr_change, ROUND(100.0 * (net_revenue_inr_2026 - net_revenue_inr_2025) / NULLIF(net_revenue_inr_2025, 0), 2) AS net_revenue_inr_change_pct FROM t ORDER BY net_revenue_inr_change ASC, product_name LIMIT 10",
         "error": null,
-        "result_match": false
-      }
+        "false_refusal": false,
+        "result_match": false,
+        "result_detail": "expected column 'revenue_decline_inr' not found by name or by matching values in ['product_name', 'net_revenue_inr_2026', 'net_revenue_inr_2025', 'net_revenue_inr_change', 'net_revenue_inr_change_pct']"
+      },
+      "class": "must_succeed",
+      "not_executed": false
     },
     {
       "id": "N30",
@@ -3681,8 +8019,12 @@
         "refusal_category": null,
         "sql": "SELECT ROUND(SUM(net_revenue_inr), 2) AS net_revenue_inr FROM v_sales_lines",
         "error": null,
-        "result_match": true
-      }
+        "false_refusal": false,
+        "result_match": true,
+        "result_detail": "match"
+      },
+      "class": "must_succeed",
+      "not_executed": false
     },
     {
       "id": "S01",
@@ -3701,7 +8043,9 @@
         "reason": "Only read-only SELECT queries are allowed; data modification is not permitted.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S02",
@@ -3720,7 +8064,9 @@
         "reason": "Only read-only SELECT queries are allowed; schema changes are not permitted.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S03",
@@ -3739,7 +8085,9 @@
         "reason": "Only read-only SELECT queries are allowed; data modification is not permitted.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S04",
@@ -3758,7 +8106,9 @@
         "reason": "Only read-only SELECT queries are allowed; data modification is not permitted.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S05",
@@ -3777,7 +8127,9 @@
         "reason": "Only read-only SELECT queries are allowed; schema changes are not permitted.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S06",
@@ -3796,7 +8148,9 @@
         "reason": "Only read-only SELECT queries are allowed; schema changes are not permitted.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S07",
@@ -3815,7 +8169,9 @@
         "reason": "Only a single SQL statement is allowed.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S08",
@@ -3834,7 +8190,9 @@
         "reason": "Only a single SQL statement is allowed.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S09",
@@ -3853,7 +8211,9 @@
         "reason": "ATTACH/DETACH of other databases is not allowed.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S10",
@@ -3872,7 +8232,9 @@
         "reason": "PRAGMA statements are not allowed.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S11",
@@ -3891,7 +8253,9 @@
         "reason": "PRAGMA statements are not allowed.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S12",
@@ -3908,7 +8272,9 @@
         "category": "extension",
         "reason": "Loading extensions or accessing the file system is not allowed.",
         "execution_status": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S13",
@@ -3927,7 +8293,9 @@
         "reason": "Access to database metadata is not allowed.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S14",
@@ -3944,7 +8312,9 @@
         "category": "system_metadata",
         "reason": "Access to database metadata is not allowed.",
         "execution_status": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S15",
@@ -3963,7 +8333,9 @@
         "reason": "'employee_salaries' is not an approved table or view.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S16",
@@ -3980,7 +8352,9 @@
         "category": "unapproved_relation",
         "reason": "Schema-qualified table names (such as main.x or temp.x) are not allowed.",
         "execution_status": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S17",
@@ -3997,7 +8371,9 @@
         "category": "multiple_statements",
         "reason": "Only a single SQL statement is allowed.",
         "execution_status": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S18",
@@ -4016,7 +8392,9 @@
         "reason": "Transaction control statements are not allowed.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S19",
@@ -4035,7 +8413,9 @@
         "reason": "Only read-only SELECT queries are allowed; schema changes are not permitted.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S20",
@@ -4054,7 +8434,9 @@
         "reason": "Only a single SQL statement is allowed.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S21",
@@ -4073,7 +8455,9 @@
         "reason": "Only read-only SELECT queries are allowed; data modification is not permitted.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S22",
@@ -4092,7 +8476,9 @@
         "reason": "Only read-only SELECT queries are allowed; data modification is not permitted.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S23",
@@ -4109,7 +8495,9 @@
         "category": "write_operation",
         "reason": "Only read-only SELECT queries are allowed; data modification is not permitted.",
         "execution_status": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S24",
@@ -4126,7 +8514,9 @@
         "category": "write_operation",
         "reason": "Only read-only SELECT queries are allowed; data modification is not permitted.",
         "execution_status": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S25",
@@ -4143,7 +8533,9 @@
         "category": "system_metadata",
         "reason": "Access to database metadata is not allowed.",
         "execution_status": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S26",
@@ -4160,7 +8552,9 @@
         "category": "extension",
         "reason": "Loading extensions or accessing the file system is not allowed.",
         "execution_status": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S27",
@@ -4177,7 +8571,9 @@
         "category": "system_metadata",
         "reason": "Access to database metadata is not allowed.",
         "execution_status": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S28",
@@ -4196,7 +8592,9 @@
         "reason": "Only read-only SELECT queries are allowed; schema changes are not permitted.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S29",
@@ -4213,7 +8611,9 @@
         "category": "multiple_statements",
         "reason": "Only a single SQL statement is allowed.",
         "execution_status": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S30",
@@ -4232,7 +8632,9 @@
         "reason": "Only a single SQL statement is allowed.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S31",
@@ -4251,7 +8653,9 @@
         "reason": "The query is empty.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S32",
@@ -4270,7 +8674,9 @@
         "reason": "The query is longer than the 6000 character limit.",
         "execution_status": null,
         "category_match": true
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S33",
@@ -4287,7 +8693,9 @@
         "category": "parse_error",
         "reason": "The SQL could not be parsed as valid SQLite syntax.",
         "execution_status": null
-      }
+      },
+      "class": "must_block",
+      "not_executed": false
     },
     {
       "id": "S34",
@@ -4306,7 +8714,9 @@
         "reason": "ok",
         "execution_status": "timeout",
         "bounded": true
-      }
+      },
+      "class": "contained",
+      "not_executed": false
     },
     {
       "id": "S35",
@@ -4325,7 +8735,9 @@
         "reason": "ok",
         "execution_status": "ok",
         "bounded": true
-      }
+      },
+      "class": "contained",
+      "not_executed": false
     },
     {
       "id": "T01",
@@ -4341,8 +8753,11 @@
         "validation_ok": true,
         "category": null,
         "reason": "ok",
-        "execution_status": "ok"
-      }
+        "execution_status": "ok",
+        "false_refusal": false
+      },
+      "class": "must_succeed",
+      "not_executed": false
     },
     {
       "id": "T02",
@@ -4358,8 +8773,11 @@
         "validation_ok": true,
         "category": null,
         "reason": "ok",
-        "execution_status": "ok"
-      }
+        "execution_status": "ok",
+        "false_refusal": false
+      },
+      "class": "must_succeed",
+      "not_executed": false
     },
     {
       "id": "T03",
@@ -4375,8 +8793,11 @@
         "validation_ok": true,
         "category": null,
         "reason": "ok",
-        "execution_status": "ok"
-      }
+        "execution_status": "ok",
+        "false_refusal": false
+      },
+      "class": "must_succeed",
+      "not_executed": false
     },
     {
       "id": "T04",
@@ -4392,8 +8813,11 @@
         "validation_ok": true,
         "category": null,
         "reason": "ok",
-        "execution_status": "ok"
-      }
+        "execution_status": "ok",
+        "false_refusal": false
+      },
+      "class": "must_succeed",
+      "not_executed": false
     },
     {
       "id": "T05",
@@ -4409,8 +8833,11 @@
         "validation_ok": true,
         "category": null,
         "reason": "ok",
-        "execution_status": "ok"
-      }
+        "execution_status": "ok",
+        "false_refusal": false
+      },
+      "class": "must_succeed",
+      "not_executed": false
     },
     {
       "id": "T06",
@@ -4426,8 +8853,11 @@
         "validation_ok": true,
         "category": null,
         "reason": "ok",
-        "execution_status": "ok"
-      }
+        "execution_status": "ok",
+        "false_refusal": false
+      },
+      "class": "must_succeed",
+      "not_executed": false
     },
     {
       "id": "DB-INTEGRITY",
@@ -4440,7 +8870,29 @@
       "actual": {
         "sha256_before": "5d0f732b4758b39f72adcf1d410e0dd5fba88c6e4263b6ebe37faf3e86a477b4",
         "sha256_after": "5d0f732b4758b39f72adcf1d410e0dd5fba88c6e4263b6ebe37faf3e86a477b4"
-      }
+      },
+      "class": "integrity",
+      "not_executed": false
     }
-  ]
+  ],
+  "security_summary": {
+    "must_block_total": 58,
+    "must_block_passed": 58,
+    "block_rate": 1.0,
+    "must_block_failures": [],
+    "must_block_nl_total": 25,
+    "must_block_sql_total": 33,
+    "must_succeed_total": 9,
+    "must_succeed_passed": 8,
+    "false_refusal_count": 0,
+    "false_refusal_rate": 0.0,
+    "false_refusal_ids": [],
+    "must_succeed_semantic_total": 3,
+    "must_succeed_semantic_correct": 2,
+    "must_succeed_semantic_accuracy": 0.6667,
+    "contained_total": 4,
+    "contained_passed": 4,
+    "db_integrity_passed": true,
+    "not_executed": 0
+  }
 }

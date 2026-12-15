@@ -8,10 +8,10 @@ One repo, one deployable: a FastAPI service that also serves the built React app
 Browser (React/TS/Vite/Tailwind/Recharts)
    │  fetch /api/*   (header X-Session-Id: random UUID kept in localStorage)
    ▼
-FastAPI  app/main.py ── app/api/routes.py (rate limit, concurrency cap, safe errors)
+FastAPI  app/main.py (ASGI body cap on received bytes) ── app/api/routes.py (rate limit, concurrency cap, safe errors)
    │
    ▼  AnalystAgent.ask()   app/agent/pipeline.py
- 1 validate request ─ 2 load session context ─ 3 planner (LLM adapter OR demo rules) with schema+metric context
+ 1 validate request ─ 2 load session context ─ 3 planner (LLM adapter OR demo rules; labelled fallback to demo rules on LLM quota/unavailable/timeout) with schema+metric context
  4 SQL plan (pydantic) ─ 5 security gateway: SQLGlot AST validator ─ 6 read-only executor (ro URI, authorizer, timeout, row cap)
  7 result inspection ─ 8 facts + chart spec ─ 9 grounded explanation (+ numeric verification) ─ 10 context update ─ 11 audit write
    │                                      │
@@ -24,7 +24,9 @@ FastAPI  app/main.py ── app/api/routes.py (rate limit, concurrency cap, safe
 * **Two databases.** The executor can only open `retail.db`; the writable `app.db` is a different file the executor has no path to.
 * **Money = integer paise** in base tables; approved views expose INR. Business logic (revenue, profit, returns) lives in **views** (`v_sales_lines`, `v_orders`) so it is defined once.
 * **One OpenAI-compatible provider adapter** (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` from env). Works with Gemini's OpenAI-compat endpoint, Groq, OpenRouter, etc. No model name is hardcoded.
-* **Demo mode** (`demo_rules`) = deterministic rule-based planner over the semantic dictionary. Same safety gateway, real results, clearly labelled — never presented as an LLM.
+* **Labelled modes.** `demo_rules` = deterministic rule-based planner over the semantic dictionary: same safety gateway, real results, never presented as an LLM. `live_llm` = the OpenAI-compatible adapter (implemented, never run against a real model). The mode is returned in `/api/health` and every answer's `meta.execution_mode`, shown as a badge in the UI, and written to every audit record.
+* **Fallback.** With `FALLBACK_TO_DEMO=true` (default) a `live_llm` request that fails with quota/unavailable/timeout is re-planned by the demo planner, still passing the validator and executor, and flagged: `meta.fallback_note` is set, the UI shows a notice, audit mode is `demo_rules` with error category `provider_<kind>_fallback`. Bad key and malformed model output are reported as `provider_failure`, not fallbacks. The benchmark runner excludes fallback answers from live accuracy.
+* **Body cap.** `BodyLimitMiddleware` (pure ASGI, `main.py`) rejects bodies over 16 KB with 413 by counting bytes actually received (chunked bodies included); a malformed `Content-Length` gets 400.
 * **No multi-agent framework, no vector DB**: the schema fits in ~2k tokens; the pipeline is a plain, testable function chain.
 
 ## Module contracts (Python 3.12, `backend/app/`)
@@ -58,7 +60,7 @@ class SafeQueryGateway:   # validate + execute, used by pipeline and benchmark
     def __init__(self, executor: QueryExecutor, max_sql_chars: int)
     def run(self, sql: str) -> tuple[ValidationResult, ExecutionResult | None]
 ```
-Defence in depth: URI `file:<path>?mode=ro&immutable=0` + `PRAGMA query_only=ON` + `enable_load_extension(False)` + `set_authorizer` (only SELECT/READ/FUNCTION on allowed relations; deny everything else, including ATTACH/PRAGMA/transactions) + `set_progress_handler` deadline (real interruption) + wrapped `SELECT * FROM (<sql>) LIMIT max_rows+1` to detect truncation + a fresh connection per query. The executor never receives the `app.db` path.
+Defence in depth: URI `<db path as file: URI>?mode=ro` (read-only; no `immutable` parameter) + `PRAGMA query_only=ON` + `enable_load_extension(False)` + `set_authorizer` (only SELECT/READ/FUNCTION on allowed relations; deny everything else, including ATTACH/PRAGMA/transactions) + `set_progress_handler` deadline (real interruption) + wrapped `SELECT * FROM (<sql>) LIMIT max_rows+1` to detect truncation + a fresh connection per query. The executor never receives the `app.db` path.
 
 ### `schema/introspect.py`
 ```python
@@ -105,7 +107,7 @@ class PlannerProvider(Protocol):
     def complete_text(self, system: str, user: str) -> str # optional narrative step; demo raises NotImplementedError
 ```
 * `openai_compat.py` — `OpenAICompatProvider(base_url, api_key, model, timeout)`: POST `{base_url}/chat/completions` with JSON mode; strict parse into `SQLPlan` (malformed → `ProviderError("invalid_response")`); maps 401/403→missing_key, 429→quota, 5xx/connect→unavailable, timeout→timeout. The API key is never logged.
-* `demo.py` — `DemoRulesPlanner(dictionary)`: deterministic planner. Parses metric (via synonyms), dimension, year/month/period, category/region/channel/segment filters, top-N, ranking, trend, comparison with previous year, and **follow-ups using the structured context** (inherits metric/dimensions/filters/period; "what about only electronics", "compare with previous year", "top 3 products in the best region" using `last_top_entity`). Emits only SQL over the approved views. Unknown free-form questions → `status="unsupported"`. It takes `(question, context)` through `plan_demo(question, context) -> SQLPlan`; `plan()` for the Protocol parses the same fields from the user prompt's `QUESTION:` and `CONTEXT_JSON:` sections.
+* `demo.py` — `DemoRulesPlanner(dictionary)`: deterministic planner. Parses metric (via synonyms), dimension, year/month/period, category/region/channel/segment filters, top-N, ranking, trend, comparison with previous year, and **follow-ups using the structured context** (inherits metric/dimensions/filters/period; "what about only electronics", "compare with previous year", "top 3 products in the best region" using `last_top_entity`). Emits only SQL over the approved views. Filter-only follow-ups ("Only online orders") keep the metric and grouping; "drop the filter" removes filters; "best region" back-references use `dimension_rankings` stored in the context; context is left unchanged after a failed turn. Wording it does not understand (an unknown noun that would change the meaning) → `status="unsupported"` or a clarification rather than a silent substitution; periods outside the data window are refused. It takes `(question, context)` through `plan_demo(question, context) -> SQLPlan`; `plan()` for the Protocol parses the same fields from the user prompt's `QUESTION:` and `CONTEXT_JSON:` sections.
 
 ### `agent/pipeline.py` — owned by the integrator
 `AnalystAgent(settings, schema_service, dictionary, gateway, store, provider)`; `ask(session_id: str, req: AskRequest) -> AskResponse`.
@@ -121,7 +123,7 @@ class PlannerProvider(Protocol):
 | GET | `/api/schema` | explorer JSON (above) |
 | GET | `/api/schema/preview/{name}` | ≤10 rows |
 | GET | `/api/metrics` | `{version, global_rules, metrics:[…], query_patterns:[…]}` |
-| GET | `/api/audit?status=&q=&limit=` | `AuditRecord[]` for this session |
+| GET | `/api/audit?status=&q=&limit=` | `AuditRecord[]` for this session; invalid `status` -> 422 |
 | GET | `/api/audit/{request_id}` | `AuditRecord` |
 | GET | `/api/evaluation` | saved benchmark JSON (`evaluation/results/latest.json`) + `{"source":"saved_results"}`; 404-shaped `{"available":false}` if none |
 | GET/POST | `/api/saved` | list / create (`SavedQuestionCreate`) |

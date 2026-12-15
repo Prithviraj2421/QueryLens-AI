@@ -14,12 +14,12 @@ const NAV = [
 export function Brand() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-800 text-white" aria-hidden="true">
+      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-700 text-white" aria-hidden="true">
         <ScanSearch size={18} />
       </span>
       <div className="leading-tight">
         <div className="text-[15px] font-semibold tracking-tight text-slate-900">QueryLens AI</div>
-        <div className="text-[11px] text-slate-500">Ask your data. Verify every answer.</div>
+        <div className="text-[11px] text-slate-500">Read-only text-to-SQL analytics</div>
       </div>
     </div>
   );
@@ -38,17 +38,17 @@ export default function Layout({ children }: { children: ReactNode }) {
         <header className="flex shrink-0 items-center border-b border-slate-200 bg-white px-4 py-2 md:hidden">
           <Brand />
         </header>
-        <aside className="hidden w-60 shrink-0 flex-col border-r border-slate-200 bg-white md:flex" aria-label="Sidebar">
-          <div className="border-b border-slate-200 px-4 py-4"><Brand /></div>
-          <nav aria-label="Workspaces" className="flex flex-1 flex-col gap-1 p-3">
+        <aside className="hidden w-56 shrink-0 flex-col border-r border-slate-200 bg-white md:flex" aria-label="Sidebar">
+          <div className="border-b border-slate-200 px-4 py-3.5"><Brand /></div>
+          <nav aria-label="Workspaces" className="flex flex-1 flex-col gap-0.5 p-2.5">
             {NAV.map(({ to, label, icon: Icon, end }) => (
               <NavLink key={to} to={to} end={end}
-                className={({ isActive }) => `flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium ${isActive ? "bg-accent-50 text-accent-800" : "text-slate-700 hover:bg-slate-100"}`}>
+                className={({ isActive }) => `flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium ${isActive ? "bg-accent-50 text-accent-800 ring-1 ring-inset ring-accent-100" : "text-slate-700 hover:bg-slate-100"}`}>
                 <Icon size={18} aria-hidden="true" />{label}
               </NavLink>
             ))}
           </nav>
-          <div className="border-t border-slate-200 p-4 text-xs text-slate-500">Read-only analytics. Every request is audited.</div>
+          <div className="border-t border-slate-200 p-4 text-xs leading-relaxed text-slate-500">Read-only. Every request is recorded in the audit log.</div>
         </aside>
         <main className="min-h-0 min-w-0 flex-1 overflow-y-auto" id="main">{children}</main>
         <nav aria-label="Workspaces" className="grid shrink-0 grid-cols-5 border-t border-slate-200 bg-white md:hidden">

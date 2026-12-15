@@ -14,6 +14,7 @@ export interface Turn {
 interface AppState {
   health: Health | null;
   healthError: string | null;
+  contextError: string | null;
   suggestions: string[];
   turns: Turn[];
   context: ConversationContext | null;
@@ -32,6 +33,7 @@ const nextId = () => `t${Date.now().toString(36)}${++seq}`;
 export const useAppStore = create<AppState>((set, get) => ({
   health: null,
   healthError: null,
+  contextError: null,
   suggestions: [],
   turns: [],
   context: null,
@@ -67,22 +69,22 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   async newConversation() {
     // Local state is cleared first so the UI resets even if the server call fails.
-    set({ turns: [], context: null, chips: [], busy: false });
+    set({ turns: [], context: null, chips: [], busy: false, contextError: null });
     try {
       const r = await api.resetContext();
       set({ context: r.context, chips: r.chips });
     } catch (e) {
-      set({ healthError: toApiError(e).message });
+      set({ contextError: toApiError(e).message });
     }
   },
 
   async clearContext() {
     try {
       const r = await api.resetContext();
-      set({ context: r.context, chips: r.chips });
+      set({ context: r.context, chips: r.chips, contextError: null });
     } catch (e) {
       // Surface the failure; chips stay visible because the server context was NOT cleared.
-      set({ healthError: toApiError(e).message });
+      set({ contextError: toApiError(e).message });
     }
   },
 }));

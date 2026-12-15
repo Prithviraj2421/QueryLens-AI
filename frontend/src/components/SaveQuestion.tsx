@@ -20,7 +20,7 @@ export default function SaveQuestion({ question }: { question: string }) {
     }
   };
 
-  if (state === "saved") return <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-800"><Check size={14} aria-hidden="true" /> Saved</span>;
+  if (state === "saved") return <span className="inline-flex items-center gap-1 text-sm font-medium text-teal-800"><Check size={14} aria-hidden="true" /> Saved</span>;
   if (!open) return <button className="btn btn-sm" onClick={() => setOpen(true)}><Bookmark size={14} aria-hidden="true" /> Save question</button>;
   return (
     <form className="flex flex-wrap items-end gap-2 rounded-md border border-slate-200 bg-slate-50 p-2" onSubmit={(e) => { e.preventDefault(); void save(); }}>

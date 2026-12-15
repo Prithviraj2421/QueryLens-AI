@@ -1,6 +1,6 @@
 import type { ChartSpec } from "../types/api";
 
-export const PALETTE = ["#047857", "#0369a1", "#7c3aed", "#b45309", "#be123c", "#0f766e", "#475569", "#a16207"];
+export const PALETTE = ["#0f766e", "#0369a1", "#7c3aed", "#b45309", "#be123c", "#0f766e", "#475569", "#a16207"];
 
 export function toNum(v: unknown): number | null {
   if (typeof v === "number") return Number.isFinite(v) ? v : null;

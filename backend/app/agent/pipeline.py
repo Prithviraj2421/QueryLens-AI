@@ -50,9 +50,11 @@ PROVIDER_MESSAGES = {
 
 class AnalystAgent:
     def __init__(self, settings: Settings, schema: SchemaService, dictionary: BusinessDictionary,
-                 gateway: SafeQueryGateway, store: AppStore, provider: PlannerProvider) -> None:
+                 gateway: SafeQueryGateway, store: AppStore, provider: PlannerProvider,
+                 fallback: Optional[PlannerProvider] = None) -> None:
         self.s, self.schema, self.dictionary = settings, schema, dictionary
         self.gateway, self.store, self.provider = gateway, store, provider
+        self.fallback = fallback        # rule-based planner used (and labelled) only when the live LLM is unavailable
 
     # ------------------------------------------------------------------ public
     def ask(self, session_id: str, req: AskRequest) -> AskResponse:
@@ -114,6 +116,7 @@ class AnalystAgent:
         eres: Optional[ExecutionResult] = None
         correction: Optional[str] = None
         max_attempts = 2
+        active = self.provider
         for attempt in range(1, max_attempts + 1):
             meta.attempts = attempt
             t = time.perf_counter()
@@ -121,12 +124,30 @@ class AnalystAgent:
                 system, user = build_planner_prompts(
                     self.schema.prompt_context(question, ctx), self.dictionary.prompt_block(self.dictionary.match_metrics(question) or None),
                     ctxm.context_prompt(ctx), question, correction)
-                plan = self.provider.plan(system, user)
-                meta.llm_calls += 1 if self.provider.mode == "live_llm" else 0
+                plan = active.plan(system, user)
+                meta.llm_calls += 1 if active.mode == "live_llm" else 0
             except ProviderError as e:
                 trace.append(TraceStep(stage="plan", status="failed", detail=f"provider error: {e.kind}", duration_ms=_ms(t)))
-                audit.error_category, audit.execution_status = f"provider_{e.kind}", "not_run"
-                return self._fail(session_id, question, ctx, meta, "provider_failure",
+                if (self.fallback is not None and self.s.fallback_to_demo and e.kind in ("quota", "unavailable", "timeout")
+                        and active is not self.fallback):
+                    # Explicit, labelled degradation: never presented as an LLM answer.
+                    active = self.fallback
+                    meta.execution_mode, meta.provider, meta.model = active.mode, active.name, active.model
+                    audit.execution_mode, audit.provider, audit.model = active.mode, active.name, active.model
+                    meta.fallback_note = (f"The live LLM was unavailable ({e.kind}). This answer was produced by the rule-based "
+                                          "demo planner, NOT by the LLM.")
+                    audit.error_category = f"provider_{e.kind}_fallback"
+                    trace.append(TraceStep(stage="fallback", status="ok", detail="switched to rule-based demo planner for this request"))
+                    try:
+                        plan = active.plan(system, user)
+                    except ProviderError:
+                        plan = None
+                    if plan is not None:
+                        trace.append(TraceStep(stage="plan", status="ok", detail=f"{plan.status}; intent={plan.intent or 'n/a'} (demo planner)", duration_ms=_ms(t)))
+                        e = None
+                if e is not None:
+                    audit.error_category, audit.execution_status = f"provider_{e.kind}", "not_run"
+                    return self._fail(session_id, question, ctx, meta, "provider_failure",
                                   PROVIDER_MESSAGES.get(e.kind, "The LLM provider failed."), trace)
             trace.append(TraceStep(stage="plan", status="ok", detail=f"{plan.status}; intent={plan.intent or 'n/a'}", duration_ms=_ms(t)))
 

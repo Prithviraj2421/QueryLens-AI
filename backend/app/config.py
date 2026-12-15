@@ -46,6 +46,7 @@ class Settings:
     llm_model: str = field(default_factory=lambda: _f("LLM_MODEL", ""))
     llm_timeout_s: float = field(default_factory=lambda: float(_f("LLM_TIMEOUT_S", "30")))
     explain_with_llm: bool = field(default_factory=lambda: _f("EXPLAIN_WITH_LLM", "false").lower() == "true")
+    fallback_to_demo: bool = field(default_factory=lambda: _f("FALLBACK_TO_DEMO", "true").lower() == "true")
     force_demo_mode: bool = field(default_factory=lambda: _f("FORCE_DEMO_MODE", "false").lower() == "true")
     cors_origins: tuple[str, ...] = field(default_factory=lambda: tuple(o.strip() for o in _f("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()))
 

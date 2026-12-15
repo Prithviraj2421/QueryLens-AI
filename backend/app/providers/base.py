@@ -66,6 +66,13 @@ CONVERSATION
 - CONTEXT_JSON holds the structured state of the previous turn. If the question is a follow-up (pronouns such as "that", "those", "it", or phrases like "what about", "only", "now by month", "compare with previous year"), resolve it using CONTEXT_JSON: inherit metrics, dimensions, filters and period that the question does not change, and set is_new_topic=false.
 - If the question starts a different analysis, set is_new_topic=true and ignore CONTEXT_JSON.
 
+FIDELITY (never answer a nearby question)
+- Answer exactly the metric, dimension, filter and period asked. Never substitute a different metric (profit for revenue, order count for customers) or silently drop a qualifier from the question. If a requested field or measure does not exist in SCHEMA (e.g. phone, email, marketing spend, ratings) return status "unsupported".
+- A follow-up that only adds or changes a FILTER, PERIOD or GROUPING keeps the previous metric(s) from CONTEXT_JSON. Change the metric only when the question names a different one.
+- A "list ..." question with no number asked for returns every matching row (no LIMIT); the application caps results at 500 rows and discloses truncation.
+- Period comparisons (growth, decline, change between periods) must compute both periods per entity side by side and their difference; never sum the periods together.
+- Percentages/shares: 100.0 * part / NULLIF(total, 0), named <metric>_share_pct; rates must come from the METRICS definitions.
+
 CLARIFICATION AND REFUSAL
 - Use status "clarify" (with clarification_question) only when the question is truly ambiguous and cannot be answered with a sensible, stated assumption.
 - Use status "unsupported" (with unsupported_reason, sql null) when the data cannot answer the question.

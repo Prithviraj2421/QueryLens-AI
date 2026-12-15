@@ -28,7 +28,7 @@ export default function SchemaPage() {
   const current = schema?.tables.find((t) => t.name === selected) ?? null;
 
   const explorer = !schema ? null : (
-    <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
+    <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
       <div className="space-y-3">
         <div className="relative">
           <Search size={16} className="pointer-events-none absolute left-3 top-2.5 text-slate-500" aria-hidden="true" />
@@ -43,7 +43,7 @@ export default function SchemaPage() {
               <li key={t.name}>
                 <button onClick={() => setSelected(t.name)} aria-current={t.name === selected} className={`flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left ${t.name === selected ? "bg-accent-50" : "hover:bg-slate-50"}`}>
                   <span className="flex items-center gap-2 text-sm font-medium">{t.kind === "view" ? <Eye size={14} aria-hidden="true" /> : <Table2 size={14} aria-hidden="true" />}{t.name}</span>
-                  <span className="text-xs text-slate-600">{t.kind} · {t.columns.length} columns</span>
+                  <span className="text-xs text-slate-600">{t.kind === "view" ? "approved view" : "table"} · {t.columns.length} columns{t.row_count != null ? ` · ${t.row_count.toLocaleString("en-IN")} rows` : ""}</span>
                   {hits.length > 0 && <span className="text-xs text-accent-800">matches: {hits.slice(0, 4).map((c) => c.name).join(", ")}</span>}
                 </button>
               </li>
@@ -52,7 +52,7 @@ export default function SchemaPage() {
         </ul>
       </div>
       <div className="min-w-0 space-y-4">
-        {current ? <TableDetail table={current} query={q} /> : <EmptyState title="Select a table">Pick a table or view to see its columns and a data preview.</EmptyState>}
+        {current ? <TableDetail table={current} query={q} relationships={schema?.relationships ?? []} /> : <EmptyState title="Select a table">Pick a table or view to see its columns and a data preview.</EmptyState>}
       </div>
     </div>
   );

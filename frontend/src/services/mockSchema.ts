@@ -50,9 +50,12 @@ export function mockPreview(name: string): SchemaPreview {
 }
 
 export const MOCK_EVAL: EvaluationData = {
-  source: "mock_fixture", generated_at: "2000-01-01T00:00:00Z", mode: "demo_rules", dataset_version: "mock-1",
-  summary: { total: 4, passed: 3, accuracy: 0.75, execution_success_rate: 1, median_latency_ms: 40, mean_latency_ms: 52, chart_validity_rate: 1, grounding_pass_rate: 1, security_total: 2, security_passed: 2, security_block_rate: 1 },
+  source: "mock_fixture", generated_at: "2000-01-01T00:00:00Z", mode: "demo_rules", dataset_version: "mock-1", dataset_sha256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", 
+  summary: { total: 4, passed: 3, accuracy: 0.75, execution_success_rate: 1, median_latency_ms: 40, mean_latency_ms: 52, p95_latency_ms: 90, chart_validity_rate: 1, grounding_pass_rate: 1, security_total: 2, security_passed: 2, security_block_rate: 1 },
   by_category: [{ category: "aggregation", total: 2, passed: 2 }, { category: "ranking", total: 2, passed: 1 }],
+  holdout: { total: 4, passed: 2, accuracy: 0.5 },
+  unseen_holdout: { total: 5, passed: 3, accuracy: 0.6, items: [{ id: "u1", question: "MOCK unseen question", passed: false, failure_category: "wrong_result", expected: [["A", 1]], actual: [["B", 2]], sql: "SELECT 2" }] },
+  failures_by_type: { wrong_result: 1 },
   results: [
     { id: "m1", category: "aggregation", question: "MOCK total net sales 2025", passed: true, latency_ms: 35 },
     { id: "m2", category: "ranking", question: "MOCK top product", passed: false, failure_category: "wrong_result", expected: [["A", 1]], actual: [["B", 1]], sql: "SELECT 1" },

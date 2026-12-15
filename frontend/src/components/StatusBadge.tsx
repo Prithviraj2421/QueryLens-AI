@@ -4,7 +4,7 @@ import { humanize } from "../lib/format";
 
 export type Tone = "green" | "red" | "amber" | "slate" | "blue";
 const TONES: Record<Tone, string> = {
-  green: "border-emerald-300 bg-emerald-50 text-emerald-900",
+  green: "border-teal-300 bg-teal-50 text-teal-900",
   red: "border-red-300 bg-red-50 text-red-900",
   amber: "border-amber-300 bg-amber-50 text-amber-900",
   slate: "border-slate-300 bg-slate-100 text-slate-800",

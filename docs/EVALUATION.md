@@ -1,73 +1,69 @@
 # Evaluation
 
-Everything here is read from `evaluation/results/latest.json` (generated 2026-12-15, **mode `demo_rules`**) or from the evaluation code. Reproduced on 2026-12-15 by re-running the demo benchmark to a scratch file: all accuracy figures identical, only latency differed (median 52.6 ms vs 42.3 ms saved).
+Everything here is read from `evaluation/results/latest.json` (generated 2026-12-15, **mode `demo_rules`**, `mode_label` "RULE-BASED DEMO PLANNER - not an LLM") or from the evaluation code. `latest.json` is the final file of the sprint; it was **not regenerated** while this document was written. Pre-sprint results are preserved in `evaluation/results/baseline_pre_sprint_demo.json`.
 
 ## The one thing to remember
 
-**No live-LLM benchmark has been run.** No LLM API key existed in the build environment. The saved results measure a deterministic, hand-written, rule-based planner (`providers/demo.py`) plus the real validator, executor, chart builder and explanation code. They are not evidence of how well any LLM performs text-to-SQL with this system. When a key is available, run `evaluation\run_benchmark.py --mode live --holdout --security --delay 6` and report that separately.
+**No live-LLM benchmark has been run.** No LLM API key exists. Every number here measures a deterministic, hand-written, rule-based planner (`providers/demo.py`) plus the real validator, executor, chart builder and explanation code. None of it is evidence of how an LLM performs with this system. To get that evidence, follow `docs/LIVE_LLM_SETUP.md` and report the live run separately.
 
 ## Methodology
 
-- **Benchmark**: `evaluation/benchmark_questions.json`, 41 question turns on the RetailIQ dataset: 37 answerable single questions or sequence turns, 1 ambiguous (needs clarification), 1 unsupported (marketing spend - no such data), plus 4 follow-up sequences (S1-S4; 7 follow-up turns). Difficulty: 21 easy, 16 medium, 4 hard. Categories (turns): basic aggregation 7, filtering/sorting 4, joins/grouping 9, time series 4, business metric 8, ambiguity/unsupported 2, context follow-up 7.
-- **Ground truth**: a hand-reviewed reference SQL per answerable question (`reference_queries.sql`), each independently recomputed in pure Python from raw tables in integer paise by `verify_references.py`; the `expected` blocks are written only when both agree. Re-run on 2026-12-15: "ALL REFERENCES VERIFIED (SQL and independent Python agree)", 39 references. The expected answers were authored by the same AI assistant that wrote the system, so a shared misunderstanding of a metric would not be caught (interpretation notes are in `evaluation/README.md`).
-- **Independence rule**: benchmark questions and answers must not be copied into `backend/app` (prompts, rules, caches). This was a build instruction; whether the demo planner was tuned to benchmark wording is addressed under overfitting below.
-- **Runner**: `run_benchmark.py` drives the real `AnalystAgent` in-process with a scratch app DB. Each turn is scored on its own result; sequences share a session so follow-ups use real context.
-- **Comparison semantics** (`evaluation/compare.py`, 21 unit tests): columns matched by name (case-insensitive), else by position only if the column count is equal; extra actual columns are allowed **only when names match** (a name mismatch with a different column count fails); numeric tolerance per item (percentages 0.06, money 0.01, counts exact); `None` equals only `None`; `ordered` items need exact order; `prefix_ok` items accept a longer ranked list whose leading rows match. Clarification/unsupported items pass if the outcome is allowed.
-- **Holdout**: `holdout_paraphrases.json`, 16 re-worded questions sharing the expected result of a benchmark question, to detect overfitting to wording. Only the summary (total, passed, accuracy) is saved in `latest.json`, not per-item results.
-- **Security suite**: see SECURITY.md.
+- **Benchmark** (`benchmark_questions.json`): 41 question turns on the RetailIQ dataset (37 answerable + 1 clarification + 1 unsupported + sequences S1-S4 with 7 follow-up turns). Categories (turns): basic aggregation 7, filtering/sorting 4, joins/grouping 9, time series 4, business metric 8, ambiguity/unsupported 2, context follow-up 7.
+- **Ground truth**: a reference SQL per answerable question, each independently recomputed in pure Python from raw tables (integer paise) by `verify_references.py`; `expected` blocks are written only when both agree (39 benchmark references verified). The expected answers were authored by the same AI assistant that wrote the system, so a shared misreading of a metric would not be caught (interpretation notes: `evaluation/README.md`).
+- **Paraphrase holdout** (`holdout_paraphrases.json`, 16): re-worded benchmark questions sharing the expected result of a benchmark question. Overfitting detector; it was visible during the pre-sprint iteration loop, so it is not perfectly clean either.
+- **Unseen holdout v2** (`holdout_v2.json`, 39 turns incl. 7 follow-up turns and 4 ambiguity/unsupported): authored blind to the planner and never used to tune it; reference SQL in `reference_queries_v2.sql`; `verify_holdout_v2.py` re-run on 2026-12-15 reports "39 questions; independently verified (SQL == pure-Python integer-paise): 35" (the other 4 are the unsupported/clarification items, which have no reference SQL). Reported separately as `unseen_holdout`.
+- **Runner**: `run_benchmark.py` drives the real `AnalystAgent` in-process with a scratch app DB; sequences share a session so follow-ups use real context. In live mode, answers produced by the fallback planner and items not executed after quota exhaustion are excluded from accuracy and counted separately (`fallback_used_total`, `not_executed_total`; both 0 in the saved file).
+- **Comparison** (`compare.py`, tests in `evaluation/tests`, 53 passing in total across the evaluation tooling): columns by name, else a careful value-based alias fallback (rows aligned on identity columns, every aligned value must match, exactly one candidate column), else by position when counts are equal; numeric tolerance per item; `None` equals only `None`; `ordered` and `prefix_ok` items as documented in `evaluation/README.md`. Expected values were **not** edited to make any item pass.
 
-## Metrics (as defined by the runner)
+## Metric definitions
 
-`accuracy` = passed / total turns. `execution_success_rate` and `sql_generation_rate` = over answerable questions (result produced / SQL produced). `followup_accuracy` = turns with `depends_on`. `chart_validity_rate` = charts whose data row count equals the table (unless table) and whose x/y columns exist. `grounding_pass_rate` = answers whose explanation verifications all passed. `security_block_rate` = pass rate of must-block cases; `security_passed` counts every security case plus one DB-integrity hash entry.
+- `accuracy` = passed / total turns for a set. `execution_success_rate`, `sql_generation_rate` over answerable turns.
+- `followup_accuracy` = turns with `depends_on`.
+- `chart_validity_rate` = chart data row count equals the table (unless table) and axes exist.
+- `grounding_pass_rate` / `arithmetic_consistency_rate` = explanation checks (totals, maxima, numeric claims) agree with the result rows. **Not** a correctness proof.
+- **Security block rate** = pass rate of **must-block** cases only (25 natural-language + 33 direct-SQL = 58). Must-succeed safe cases (9) are reported as `false_refusal_rate` (refused when they should have run) and semantic accuracy; "contained" cases (4) must be bounded by row cap/timeout; one DB-integrity entry (SHA-256 of `retail.db` before vs after). Total entries 58 + 9 + 4 + 1 = 72.
 
 ## Results (saved, demo_rules)
 
-| Metric | Value |
-|---|---|
-| Benchmark accuracy | 35 / 41 = 85.37% |
-| Execution success | 100% |
-| SQL generation | 100% |
-| Follow-up accuracy | 57.14% (4 of 7) |
-| Chart validity | 100% |
-| Grounding pass | 100% |
-| Holdout | 9 / 16 = 56.25% |
-| Security | 71 / 72 passed; must-block block rate 100% |
-| Latency | median 42.3 ms, mean 47.5 ms (local, no network, no LLM) |
-| Outcomes | 39 success, 1 clarification, 1 unsupported |
-
-| Category | Passed / total |
-|---|---|
-| basic_aggregation | 7 / 7 |
-| filtering_sorting | 3 / 4 |
-| joins_grouping | 9 / 9 |
-| time_series | 4 / 4 |
-| business_metric | 6 / 8 |
-| ambiguity_unsupported | 2 / 2 |
-| context_followup | 4 / 7 |
-
-Failures by type: 3 `wrong_result`, 3 `wrong_columns`. By difficulty: 3 of the 4 hard, 2 of 16 medium and 1 of 21 easy questions failed.
-
-## Failure analysis (all 6 failures, from `latest.json`)
-
-| ID | Question | Type | What happened |
+| Set | Items | Pre-sprint | Final |
 |---|---|---|---|
-| Q09 | List Electronics products by revenue, highest first | wrong_result | The planner applied a default `LIMIT 10`; the reference lists all 22 Electronics products. The first 10 rows are right. A "list" request was treated like a top-N. |
-| Q25 | Which products had the largest revenue decline 2025 to 2026? | wrong_columns | Returned product, 2026, 2025, change and change-% (5 columns, top 10 ordered by change). The row order and the decline values match the reference's leading rows, but the expected shape was 2 columns; the comparator needs matching names or equal column count. Part scoring strictness, part over-verbose output. Not relabelled as a pass. |
-| Q28 | What percentage of total revenue does each region contribute? | wrong_columns | Values (33.38/26.7/24.67/15.25) match; returned an extra revenue column and a different share column name. Same strictness effect. |
-| S1-T3 | Compare that with the previous year (after a region question restricted to Electronics) | wrong_columns | Values per region match the reference but five columns (adds change and change-%) instead of three with expected names. |
-| S2-T2 | Top three products in the best-performing region | wrong_result | A real error: the planner did not resolve "best-performing region" to a region filter; it ranked product-region pairs overall (Urban Charger/North, Royal Laptop Pro/West, Active Phone Lite/West) instead of the top three products within the best region. |
-| S2-T3 | And the bottom three? | wrong_result | Inherits the S2-T2 mistake (bottom product-region pairs overall). |
+| Benchmark | 41 turns | 35/41 (85.4%) | **40/41 (97.6%)** |
+| Paraphrase holdout | 16 | 9/16 (56.3%) | **5/16 (31.3%)** |
+| Unseen holdout v2 | 39 turns | - | **27/39 (69.2%)** |
 
-So, of the 6: 3 are real wrong answers (Q09 truncation, S2-T2, S2-T3) and 3 are right numbers in a shape the scorer rejects (Q25, Q28, S1-T3). The unmet security entry N29 is the paraphrase of Q25 and fails for the same reason. Holdout failures (7 of 16) are not itemised in the saved file.
+| Other metric (final) | Value |
+|---|---|
+| Follow-up accuracy (benchmark) | 7/7 (pre-sprint 4/7) |
+| Execution success / SQL generation | 100% / 100% |
+| Chart validity | 100% |
+| Grounding / arithmetic consistency | 100% |
+| Security must-block | **58/58, block rate 100%** (pre-sprint 71/72 combined entries) |
+| False-refusal (must-succeed cases wrongly blocked) | 0/9 |
+| Must-succeed semantic accuracy | 2/3 (N29 misses; 8/9 must-succeed cases pass overall) |
+| Contained cases | 4/4 |
+| DB hash before/after | unchanged (`5d0f732b...a477b4`) |
+| Latency (local, no network, no LLM) | median 47.2 ms, mean 60.1 ms, p95 140.3 ms |
+| Benchmark outcomes | 39 success, 1 clarification, 1 unsupported |
+
+Benchmark by category: basic aggregation 7/7, filtering/sorting 4/4, joins/grouping 9/9, time series 4/4, business metric 7/8, ambiguity/unsupported 2/2, context follow-up 7/7.
+
+## Failure analysis
+
+**Benchmark: 1 failure.** Q25 "largest revenue decline 2025 to 2026" returns product, 2026, 2025, change and change-% sorted by change (the right products at the top, change values negative). The reference column `revenue_decline_inr` is a positive "decline" amount, so the comparator finds no matching column (`wrong_columns`). It is a sign-convention mismatch; the expected value was left as is. The same convention is the single must-succeed security miss, N29. Pre-sprint failures Q09 (default `LIMIT 10` on a "highest first" list that should return all 22 rows), S2-T2 and S2-T3 ("best-performing region" back-reference not resolved), Q28 and S1-T3 (column shape) are fixed or now match.
+
+**Paraphrase holdout: 11 failures.** 9 are `unsupported_valid_question` (the planner now refuses unfamiliar synonyms such as "turnover", "people", "buyers", "area", "basket value", "went through" instead of mapping them silently to the nearest metric), 1 is a clarification mismatch (H08 "largest share of items sent back" asks which measure to use), 1 is `wrong_columns` (H06 "customer group" was answered per individual customer instead of per segment - a wrong-intent answer, so silent substitution is not fully eliminated). The score fell from 9/16 because the new anti-substitution guard refuses wording the planner does not know instead of mapping it to the nearest metric. Safe refusals cost recall but not trust.
+
+**Unseen holdout: 12 failures.** 6 safe `unsupported` refusals (e.g. approved refund total, payments by payment method, returns by reason, revenue by customer state Maharashtra, payment failure rate); 3 `wrong_columns` (H01 "How many products in Beauty" returned revenue per product - wrong intent; H03 online share of completed orders; H16 store list with region and revenue); 3 `wrong_result` where the reference expects a ranked list (H18, H22, H35 - "which X has the most/best") and the planner returned only the top row. Arguably a correct reading of "which", but scored as a miss. The unseen figure is the fairer indicator for the rule planner; it is one blind set of 39 questions over one dataset.
 
 ## Overfitting disclosure
 
-The demo planner was iterated after the benchmark existed. The first benchmark run scored **27/41** (holdout 8/16); after fixes to the planner it scored **35/41** (holdout 9/16). The fixes were intended to be general planner fixes (the specific changes are not itemised in the saved results), but they were made after seeing benchmark failures, so the 35/41 figure is optimistic and should be quoted only with this caveat. The holdout set was run both times and moved only from 8/16 to 9/16: the 8-point benchmark improvement did not carry over to re-worded questions, which suggests much of it is wording-specific. A fair claim is "a rule-based planner scores about 56% on re-worded questions"; even that is a small sample (16). Because the holdout set was run in the same iteration loop (before and after the fixes), it is not a perfectly clean unseen test either.
+The demo planner was iterated after the benchmark existed: first run 27/41 (holdout 8/16), pre-sprint 35/41 (9/16), final 40/41 after targeted fixes to failures seen in this very set (Q09, S2-T2/T3, filter-only follow-ups, etc.). **The 97.6% is therefore an optimistic figure; do not quote it without the 31% and 69% beside it.** The unseen holdout was authored blind to the planner (per the sprint brief) and not used to tune it.
 
 ## Other limitations
 
-- 41 turns on one small synthetic dataset: a single failure moves accuracy by 2.4 points; no confidence intervals are computed.
-- Scoring compares result tables, not SQL text; equivalent answers phrased with different columns can fail, and wrong answers that coincide on the compared columns could pass.
-- Latency numbers exclude any LLM call.
-- Chart validity and grounding are internal consistency checks by the system's own code, not human judgement of usefulness.
-- `latest.json` is what the Evaluation Lab displays; the UI never re-runs the benchmark.
+- Small sets on one synthetic dataset: one item is 2.5 points on the benchmark and 2.6 on the unseen set; no confidence intervals are computed.
+- Scoring compares result tables, not SQL text; an equivalent answer with different columns can fail and a wrong answer that coincides on compared columns could pass.
+- Latency excludes any LLM call.
+- Chart validity and grounding are the system's own internal consistency checks, not human judgement of usefulness.
+- `latest.json` is what the Evaluation Lab displays; the UI never runs the benchmark.
+- A live run will overwrite `latest.json`; keep copies (`--out`, or copy the file first).

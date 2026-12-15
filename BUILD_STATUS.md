@@ -1,34 +1,32 @@
 # BUILD_STATUS
 
-Last updated: 2026-12-15. Only facts that were executed or read in code are listed.
+Last updated: 2026-12-15 (end of final sprint). Only facts that were executed or read in code are listed. Narrative and go/no-go: FINAL_RELEASE_REPORT.md.
 
 ## Verified results (run 2026-12-15)
-- Backend: `pytest -q` in `backend/` -> **626 passed**, 1 deprecation warning (starlette/httpx TestClient). Benchmark comparator: `pytest ../evaluation/tests -q` -> **21 passed**.
-- Frontend: `tsc --noEmit` clean; `vitest run` -> **57 passed** (10 files); `npm run build` succeeded (single JS chunk ~712 kB).
-- `scripts\test.ps1 -SkipFrontend` ran green; `scripts\dev.ps1` was parse-checked only.
-- Dataset: regenerating `data/generate_dataset.py` reproduced `retail.db` and `dataset_summary.json` byte-for-byte; `foreign_key_check` empty, `integrity_check` ok. 500 customers, 12 stores, 100 products, 2,000 orders, 4,972 order items, 2,077 payments, 199 returns.
-- Reference answers: `evaluation/verify_references.py` -> all 39 references verified (SQL and independent Python agree).
-- Benchmark (demo_rules, rule-based planner, **not an LLM**): 35/41 (85.4%), holdout 9/16 (56.3%), security 71/72, execution success 100%, chart validity 100%, grounding 100%, follow-up accuracy 57.1%. Re-run reproduced these (latency differs).
-- Server: the app served the built frontend and `/api/*` in demo mode (see `runtime_server.log`); in-process checks of health, ask, audit, session isolation, 400/413/429 behaved as designed.
-- Demo script questions executed in demo mode with recorded outputs (docs/DEMO_SCRIPT.md).
+- Backend: `cd backend; python -m pytest -q` -> **703 passed**, 1 deprecation warning (starlette/httpx TestClient). Evaluation tooling: `python -m pytest ../evaluation/tests -q` -> **53 passed**.
+- Frontend (`$env:Path += ';C:\Program Files\nodejs'`): `npm test` -> **72 passed** (13 files); `npm run typecheck` clean; `npm run build` ok (single JS chunk 747 kB, 214 kB gzip); `npm audit --omit=dev` -> **0 vulnerabilities** (react-router-dom 7.18.7). Dev-only advisories (vite 5 / vitest 2 / esbuild) remain and are not shipped.
+- Benchmark (`evaluation/results/latest.json`, mode `demo_rules`, rule-based planner, **not an LLM**; not re-run while documenting): benchmark 40/41 (97.6%), follow-up 7/7, paraphrase holdout 5/16 (31.3%), unseen holdout 27/39 (69.2%), security must-block 58/58, false-refusal 0/9, DB hash unchanged. Pre-sprint baseline kept in `evaluation/results/baseline_pre_sprint_demo.json` (35/41, holdout 9/16, security 71/72).
+- `evaluation/verify_holdout_v2.py` re-run: 39 questions, 35 independently verified (SQL equals pure-Python recomputation).
+- Live path: `backend/tests/test_live_path.py` (real local HTTP server, OpenAI wire format; hostile SQL blocked; malformed output; 429 fallback). **No real LLM was ever called.**
+- Production layout without Docker: `backend/app` + `data` + `evaluation/results` + `frontend/dist` copied to a scratch directory, `PORT` set, uvicorn started from the backend dir, writable `runtime/app.db`: `/api/health` ok, `/` served the SPA, `/api/nope` returned 404, `app.db` was created. (Reported by the sprint run; not repeated while writing docs.)
+- Browser QA: `scripts/e2e_smoke.py` (Playwright + installed Edge) against that server at 1440/1280/768/390: 43-44 checks per width, no horizontal overflow, no console errors or failed API calls, chart + table render, follow-up and refusal flows, audit lists the requests. Screenshots in `docs/screenshots/`.
+- Demo script questions were re-run in-process in demo mode and their outputs recorded in `docs/DEMO_SCRIPT.md`.
 
 ## Known weaknesses (not hidden)
-- The demo planner was iterated after benchmark failures (first run 27/41, then 35/41; holdout 8/16 then 9/16), so the benchmark score is optimistic.
-- 6 benchmark failures: 3 real wrong results (Q09 limit, S2-T2, S2-T3), 3 right values in a rejected column shape (Q25, Q28, S1-T3). Details: docs/EVALUATION.md.
-- Rate limiter/body cap/CORS have no automated tests. No authentication. No visual/accessibility QA recorded.
+- Benchmark 97.6% is optimistic (planner iterated on it). Paraphrase holdout fell from 9/16 to 5/16 because unfamiliar synonyms are now refused instead of silently substituted. Unseen 69.2% is the fairer rule-planner figure.
+- Q25 fails (sign convention of "decline"); expected values were not edited to hide it.
+- Follow-up context inheritance can still surprise. "Verifications" are arithmetic-consistency checks, not proof of correctness.
+- Rate limiter and concurrency cap have no automated test. No authentication; session ids are client-chosen.
+- `.env.example` does not list `FALLBACK_TO_DEMO` (documented in README).
+- `render.yaml` sets `LLM_MODEL=gemini-3.5-flash-lite` from research that was not independently re-verified; copy the current model name at sign-up.
 - `data/generate_dataset.py` mentions a non-existent `data/DATA_DICTIONARY.md`.
 
 ## Not done / manual steps remaining
-1. **LLM key + live benchmark.** No LLM key exists here, so live mode has never run against a real model and no live accuracy exists. Add `LLM_*` to `.env`, run `evaluation\run_benchmark.py --mode live --holdout --security --delay 6`, document results separately.
-2. **Deployment.** Not deployed. Docker is not installed on this machine, so the `Dockerfile` has not been built (paths were checked by reading the code). Build locally, then deploy with `render.yaml` on Render; verify `/api/health`.
-3. **Demo video.** Not recorded; script ready in docs/DEMO_SCRIPT.md.
-4. **Git / GitHub.** Not a git repository yet; initialise, commit (never `.env`), create a public GitHub repo.
-5. Re-map REQUIREMENTS.md numbering to the real brief; candidate review checklist in docs/AI_DEVELOPMENT_LOG.md.
+1. **LLM key + live run.** Blocked: needs credential. Steps in docs/LIVE_LLM_SETUP.md.
+2. **Deployment.** Not deployed; Docker image never built.
+3. **Demo video.** Not recorded.
+4. **Commit and push.** This sprint's work is uncommitted/unpushed (earlier push: `972f48c` to https://github.com/Prithviraj2421/QueryLens-AI).
+5. Candidate review checklist in docs/AI_DEVELOPMENT_LOG.md.
 
-## Deliverable files
-README.md, REQUIREMENTS.md, BUILD_STATUS.md, render.yaml, Dockerfile, scripts/dev.ps1, scripts/test.ps1, docs/{ARCHITECTURE,SECURITY,EVALUATION,TRADE_OFFS,DEMO_SCRIPT,AI_DEVELOPMENT_LOG,PROVIDERS,PRODUCT_RESEARCH}.md.
-
-## Independent audit (2026-12-15) - findings and status
-Safety held: every write/metadata/stacked/function/resource attack tried was blocked or bounded; `retail.db` hash unchanged.
-Fixed after audit: totals/shares no longer shown for distinct-count columns (customers/orders); invalid `status` filter now 422 instead of 500; malformed Content-Length now 400; "deleted/erased/created/records/discount rate" phrases now return unsupported in demo mode; proxy headers enabled in the Docker CMD; MIT LICENSE added.
-Still open (disclosed): demo planner can silently map an unfamiliar phrase to a nearby metric (the `resolved_question` line shows the mapping); some follow-ups inherit context surprisingly (e.g. "online orders" switches metric to order count); "verifications" are arithmetic-consistency checks over the same result, NOT proof the SQL answered the question; chunked bodies bypass the 16 KB Content-Length cap; session ids are client-chosen (not identities); react-router 6.x has 2 npm-audit advisories (client-only SPA); comparisons against periods outside 2025-01..2026-11 are not rejected.
+## Audit history
+2026-12-15 independent audit: safety held (`retail.db` hash unchanged). Items it raised and their sprint status: silent substitution (fixed: refuse/clarify), filter-only follow-up switching metric (fixed), chunked-body cap bypass (fixed: ASGI middleware), 500 on bad status / Content-Length (fixed: 422 / 400), react-router advisories (fixed: v7), invalid-period comparisons (previous-year outside the data window now refused), REQUIREMENTS numbering (re-mapped to A26), non-additive totals for distinct counts (fixed). Still open: see above.
