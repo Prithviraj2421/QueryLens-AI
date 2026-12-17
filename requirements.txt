@@ -1,0 +1,6 @@
+# Runtime dependencies for the Vercel Python function (tests/dev tools live in backend/requirements*.txt)
+fastapi>=0.115
+pydantic>=2.8
+sqlglot>=25.0
+httpx>=0.27
+python-dotenv>=1.0

@@ -26,7 +26,9 @@ def _f(name: str, default: str) -> str:
 class Settings:
     # --- data ---
     analytics_db_path: Path = field(default_factory=lambda: Path(_f("ANALYTICS_DB_PATH", str(REPO_ROOT / "data" / "retail.db"))))
-    app_db_path: Path = field(default_factory=lambda: Path(_f("APP_DB_PATH", str(REPO_ROOT / "runtime" / "app.db"))))
+    # On Vercel the deployment bundle is read-only; only /tmp is writable (and it is per-instance + ephemeral).
+    app_db_path: Path = field(default_factory=lambda: Path(_f(
+        "APP_DB_PATH", "/tmp/querylens/app.db" if os.environ.get("VERCEL") else str(REPO_ROOT / "runtime" / "app.db"))))
     dictionary_path: Path = field(default_factory=lambda: REPO_ROOT / "data" / "business_dictionary.json")
     descriptions_path: Path = field(default_factory=lambda: REPO_ROOT / "data" / "schema_descriptions.json")
     summary_path: Path = field(default_factory=lambda: REPO_ROOT / "data" / "dataset_summary.json")
